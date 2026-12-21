@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Open the live lab
+    url: https://bytesofashu.github.io/AdvancedPython/
+    about: Try the interactive guide before filing.

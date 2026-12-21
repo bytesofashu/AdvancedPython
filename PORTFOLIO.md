@@ -74,7 +74,7 @@ Split content into JSON files and add a small build step if the chapter count gr
 ## Before you share it
 
 - [ ] Edit the `SITE` config in `index.html` (name, role, GitHub, LinkedIn).
-- [ ] Replace `Your Name` in the `<meta name="author">` tag and in `LICENSE`.
+- [x] Author set to `bytesofashu` (change to your full name if you prefer).
 - [x] Deployed to GitHub Pages: https://bytesofashu.github.io/AdvancedPython/
 - [ ] Take two screenshots (desktop home page and a chapter on mobile) for the README and your portfolio.
 - [ ] Work through every chapter once yourself, so you can demo any of it live.

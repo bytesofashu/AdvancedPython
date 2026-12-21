@@ -1,0 +1,27 @@
+name: "🧐 Challenge a claim"
+description: Point out something inaccurate or oversimplified.
+title: "[Correction] "
+labels: ["correction"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: Chapter number and section (story, simulation, code, quiz…).
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What's wrong or oversimplified?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Evidence or sources
+      description: Docs, PEPs, benchmarks or a reproduction.
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you?

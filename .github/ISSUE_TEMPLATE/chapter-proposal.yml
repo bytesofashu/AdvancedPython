@@ -1,0 +1,38 @@
+name: "🐛 Pitch Chapter 17"
+description: Share a nasty Python production bug that deserves its own chapter.
+title: "[Chapter idea] "
+labels: ["chapter-idea"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping make Python to Scale sharper! The best ideas get folded into the next version, with credit.
+  - type: textarea
+    id: incident
+    attributes:
+      label: What happened?
+      description: The symptoms in production (alerts, latency, OOM, data issues…).
+    validations:
+      required: true
+  - type: textarea
+    id: cause
+    attributes:
+      label: Root cause
+      description: What was actually going on inside Python, the runtime or the infrastructure?
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: The fix
+      description: How it was fixed, ideally with a small broken vs fixed code snippet.
+      render: python
+  - type: textarea
+    id: sim
+    attributes:
+      label: How could a simulation show it?
+      description: Optional. What would readers watch break and recover?
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you?
+      description: Name, GitHub handle or LinkedIn. Leave blank to stay anonymous.

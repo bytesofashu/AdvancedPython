@@ -5,12 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Python to Scale — Interactive Advanced Python Engineering Guide</title>
 <meta name="description" content="Python to Scale is an interactive field guide to advanced Python engineering: memory model, bytecode, asyncio, the GIL, zero-copy I/O, resilience and production delivery. 16 chapters with live simulations and in-browser Python." />
-<meta name="author" content="Your Name" />
+<meta name="author" content="bytesofashu" />
 <meta name="theme-color" content="#1e40af" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Python to Scale — Interactive Engineering Lab" />
-<meta property="og:description" content="16 chapters, 16 live simulations and runnable in-browser Python covering CPython internals, concurrency, performance and production reliability." />
-<meta name="twitter:card" content="summary" />
+<meta property="og:title" content="Python to Scale: watch CPython break, and recover, in real time" />
+<meta property="og:url" content="https://bytesofashu.github.io/AdvancedPython/" />
+<meta property="og:image" content="https://bytesofashu.github.io/AdvancedPython/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="627" />
+<link rel="canonical" href="https://bytesofashu.github.io/AdvancedPython/" />
+<meta property="og:description" content="Most Python tutorials stop where production outages begin. 16 chapters, 16 live labs and in-browser Python. Free, no sign-up." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://bytesofashu.github.io/AdvancedPython/og-image.png" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -162,7 +168,8 @@ canvas.sp{width:100%;height:70px;display:block;margin-top:8px;border:1px solid v
 
 /* Sim widgets */
 .balloons{display:flex;gap:10px;flex-wrap:wrap;min-height:124px;margin:10px 0;padding:12px;border:1px dashed var(--border2);border-radius:12px;align-items:flex-start}
-.balloon{width:102px;text-align:center;animation:pop .35s ease;transition:transform .8s ease,opacity .8s ease}
+.balloon{width:102px;text-align:center;transition:transform .8s ease,opacity .8s ease}
+.balloon.new{animation:pop .35s ease}
 .balloon.freed{transform:translateY(-70px) scale(.6);opacity:0}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .bl{font-size:32px;position:relative}.bl b{position:absolute;right:18px;top:-4px;font:700 11px 'JetBrains Mono',monospace;background:var(--accent2);color:#fff;border-radius:99px;padding:1px 6px}
@@ -314,6 +321,21 @@ canvas.sp{width:100%;height:70px;display:block;margin-top:8px;border:1px solid v
 .ctable th,.ctable td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
 .ctable th{background:var(--surface);font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;color:var(--muted)}
 
+.incidents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.incident{border:1px solid var(--red-bd);background:var(--red-bg);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;transition:transform .2s}
+.incident:hover{transform:translateY(-3px)}
+.incident .pager{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--red-ink);display:flex;align-items:center;gap:6px}
+.incident .pager i{width:8px;height:8px;border-radius:50%;background:#dc2626;display:inline-block;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.incident p{font-size:14px;color:var(--ink)}
+.incident .btn{align-self:flex-start;margin-top:auto}
+.hook{font-family:Newsreader,Georgia,serif;font-size:22px;line-height:1.35;color:var(--ink);margin:12px 0 4px;max-width:30ch}
+.community{background:linear-gradient(135deg,var(--accent-soft),var(--green-bg))}
+.ask-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.ask{border:1px solid var(--border2);background:var(--bg);border-radius:12px;padding:13px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.ask:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.ask b{font-size:14px}.ask span{font-size:12.5px;color:var(--muted)}
+@media(max-width:880px){.incidents,.ask-grid{grid-template-columns:1fr}.hook{font-size:19px}}
 .chapter-enter{animation:fadeIn .4s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #menuBtn{display:none}
@@ -452,9 +474,10 @@ canvas.sp{width:100%;height:70px;display:block;margin-top:8px;border:1px solid v
    SITE CONFIG — edit these values before publishing
    ================================================================ */
 const SITE={
-  author:"Your Name",
-  role:"Python / Backend Engineer",
+  author:"bytesofashu",
+  role:"Creator of Python to Scale",
   github:"https://github.com/bytesofashu/AdvancedPython",
+  url:"https://bytesofashu.github.io/AdvancedPython/",
   linkedin:"",          // e.g. "https://www.linkedin.com/in/your-profile"
   website:"",           // optional personal site
   version:"1.0.0",
@@ -1381,7 +1404,7 @@ const SIMS={};
 
 /* 1. Memory */
 SIMS.memory=(root,ctx)=>{
-  let objs=[],nid=1,cacheN=0,payload=null,hist=[0],running=false;
+  let objs=[],nid=1,cacheN=0,payload=null,hist=[0],running=false;const seen=new Set();
   root.innerHTML=`<div class="sim-controls"><button class="btn" data-a="new">① payload = {…}</button><button class="btn" data-a="append">② cache.append(payload)</button><button class="btn" data-a="del">③ del payload</button><button class="btn" data-a="clear">④ cache.clear()</button></div>
   <div class="sim-controls"><span class="lbl">LOAD TEST</span><button class="btn warn" data-a="leak">30 requests · leaky</button><button class="btn good" data-a="fixed">30 requests · fixed</button><button class="btn ghost" data-a="reset">Reset</button></div>
   <div class="balloons" id="b"></div>
@@ -1393,7 +1416,7 @@ SIMS.memory=(root,ctx)=>{
   function check(){objs.forEach(o=>{if(!o.freed&&o.holders.size===0){o.freed=true;ctx.after(()=>{objs=objs.filter(x=>x!==o);draw()},750)}})}
   function draw(){
     const L=objs.slice(-14);
-    $("#b").innerHTML=(objs.length>14?`<div class="more">+${objs.length-14} older…</div>`:"")+L.map(o=>`<div class="balloon ${o.freed?"freed":""}"><div class="bl">🎈<b>${o.freed?0:o.holders.size}</b></div><div class="hid">dict #${o.id}</div><div class="hold">${[...o.holders].map(h=>`<span>${h}</span>`).join("")||'<span class="none">no refs</span>'}</div></div>`).join("")||'<div class="empty">No objects yet. Press ①</div>';
+    $("#b").innerHTML=(objs.length>14?`<div class="more">+${objs.length-14} older…</div>`:"")+L.map(o=>{const fresh=!seen.has(o.id);seen.add(o.id);return`<div class="balloon ${o.freed?"freed":""} ${fresh?"new":""}"><div class="bl">🎈<b>${o.freed?0:o.holders.size}</b></div><div class="hid">dict #${o.id}</div><div class="hold">${[...o.holders].map(h=>`<span>${h}</span>`).join("")||'<span class="none">no refs</span>'}</div></div>`}).join("")||'<div class="empty">No objects yet. Press ①</div>';
     const n=live().length;$("#cnt").textContent="· "+n;
     const m=$("#m");m.style.width=Math.min(100,n*100/50)+"%";m.className=n>25?"red":"";
     spark($("#sp"),hist,{max:50,color:n>25?"#dc2626":"#2563eb"});
@@ -1832,17 +1855,22 @@ SIMS.resilience=(root,ctx)=>{
   let strat="fixed";
   root.querySelectorAll("#st button").forEach(b=>b.onclick=()=>{root.querySelectorAll("#st button").forEach(x=>x.className="");strat=b.dataset.v;b.className="on "+(strat==="jit"?"ok":strat==="fixed"?"bad":"")});
   $("#rgo").onclick=()=>{
-    const useCb=$("#cb").checked,bins=Array(30).fill(0);
+    const useCb=$("#cb").checked,B=40,bins=Array(B).fill(0);let total=0;
     for(let c=0;c<200;c++){
-      if(useCb&&c>40)continue;
-      if(strat==="fixed"){for(let t=2;t<28;t+=4)bins[t]++}
-      else if(strat==="exp"){[2,4,8,16].forEach(t=>bins[t]++)}
-      else{[2,4,8,16].forEach(t=>{const j=Math.min(29,Math.floor(Math.random()*t)+2);bins[j]++})}
+      let t=0;const retries=useCb?1:5;
+      for(let k=0;k<retries;k++){
+        const cap=Math.min(32,4*Math.pow(2,k));
+        const d=strat==="fixed"?3:strat==="exp"?cap:1+Math.floor(Math.random()*cap);
+        t+=d;if(t>=B)break;bins[t]++;total++;
+      }
     }
     const peak=Math.max(...bins);
     spark($("#rsp"),bins,{max:210,color:peak>120?"#dc2626":peak>60?"#f59e0b":"#16a34a"});
+    const why=strat==="fixed"?"Fixed delays keep every client in lockstep, so each wave hits the recovering server at once."
+      :strat==="exp"?"Backoff cuts the number of retries, but clients stay synchronized, so each wave still lands together."
+      :"Full jitter spreads each client's retry randomly across the window, so the peak collapses.";
     $("#rmsg").className="note "+(peak>120?"bad":peak>60?"warn":"good");
-    $("#rmsg").innerHTML=`Peak retries in one tick: <b>${peak}</b>. ${strat==="jit"?"Full jitter spread the traffic out smoothly.":useCb?"The circuit breaker shed most of the load.":"Synchronized retries hammered the recovering server."}`;
+    $("#rmsg").innerHTML=`Peak retries in one tick: <b>${peak}</b> · total retries: <b>${total}</b>. ${why}${useCb?" The circuit breaker stops clients after one retry, giving the server room to recover.":""}`;
   };
 };
 
@@ -2018,6 +2046,35 @@ function setNav(prev,next,nextLabel){
 }
 function wireRoutes(host){host.querySelectorAll("[data-route]").forEach(b=>b.onclick=()=>go(b.dataset.route));host.querySelectorAll("[data-slug]").forEach(b=>{if(!b.classList.contains("nav-item")&&!b.classList.contains("step-dot"))b.onclick=()=>go(b.dataset.slug)})}
 
+/* ============ LAUNCH: incidents, community, sharing ============ */
+const INCIDENTS=[
+  {slug:"memory-model",title:"The RAM that never came back",text:"Someone called <code>del payload</code>, assuming memory was freed. A global audit list quietly held the reference until the container was OOM-killed."},
+  {slug:"asyncio",title:"The frozen worker",text:"One synchronous <code>requests.get()</code> slipped inside an <code>async def</code> route and froze an entire worker under load."},
+  {slug:"gil-parallelism",title:"Sixteen threads, slower than one",text:"16 threads fought over the GIL on pure-Python CPU work and ran slower than a single thread."},
+  {slug:"resilience",title:"The retry storm",text:"Five thousand clients retried in lockstep and turned a 30-second hiccup into a 2-hour outage."}
+];
+function incidentsHTML(){
+  return `<section class="card reveal"><div class="kicker">Why engineers get paged at 3 AM</div><h2>Four outages you can replay</h2>
+    <p class="sim-desc">Each one is a chapter. Open it and break it yourself in a live simulation, then see the fix.</p>
+    <div class="incidents">${INCIDENTS.map(i=>{const c=chapterBySlug(i.slug);return`<div class="incident"><div class="pager"><i></i>PAGED · CH ${c.id}</div><b>${i.title}</b><p>${i.text}</p><button class="btn" data-slug="${i.slug}">Watch it break →</button></div>`}).join("")}</div></section>`;
+}
+function issueURL(tpl){return SITE.github?`${SITE.github}/issues/new?template=${tpl}`:""}
+function communityHTML(){
+  const asks=[["chapter-proposal.yml","🐛 Pitch Chapter 17","The nastiest Python production bug you've debugged."],["simulation-idea.yml","🔬 Push a lab deeper","3.13t, asyncio cancellation, pickle overhead, pool exhaustion…"],["correction.yml","🧐 Challenge a claim","Spot something oversimplified? Call it out."]];
+  return `<section class="card community reveal"><div class="kicker">A living field guide</div><h2>Help write Chapter 17</h2>
+    <p class="sim-desc">The best ideas get folded into the next version, with credit to contributors.</p>
+    <div class="ask-grid">${asks.map(([t,h,d])=>SITE.github?`<a class="ask" href="${issueURL(t)}" target="_blank" rel="noopener"><b>${h}</b><span>${d}</span></a>`:`<div class="ask"><b>${h}</b><span>${d}</span></div>`).join("")}</div>
+    <div class="cta-row"><button class="btn" data-share="">🔗 Copy link</button><a class="btn" id="liShare" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE.url||location.href)}" target="_blank" rel="noopener">Share on LinkedIn</a>${SITE.github?`<a class="btn" href="${esc(SITE.github)}" target="_blank" rel="noopener">⭐ Star on GitHub</a>`:""}</div></section>`;
+}
+function wireShare(host){
+  host.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>{
+    const base=SITE.url||location.href.split("#")[0];
+    const link=b.dataset.share?base+"#/"+b.dataset.share:base;
+    if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:"Python to Scale",url:link}).catch(()=>{});return}
+    copyText(link,b);toast("Link copied");
+  });
+}
+
 /* ============ HOME ============ */
 const TERM_LINES=[
   [">>> sys.getrefcount(payload)","3    # two strings still tie the balloon down"],
@@ -2045,9 +2102,10 @@ function renderHome(host){
   host.innerHTML=`<div class="chapter-enter">
     <section class="hero">
       <div>
-        <div class="kicker">Interactive engineering field guide · v${esc(SITE.version)}</div>
+        <div class="kicker">Free interactive engineering lab · no sign-up · v${esc(SITE.version)}</div>
         <h1>Python to <em>Scale</em></h1>
-        <p class="lead">Advanced Python explained through production incidents, plain-English analogies and live simulations. Sixteen chapters take you from CPython's memory model to zero-downtime deploys, with real Python running in your browser.</p>
+        <p class="hook">Most Python tutorials stop right where production outages begin.</p>
+        <p class="lead">Nobody gets paged at 3 AM over a for-loop. Open a chapter and watch CPython break, and recover, in real time: 16 live labs, real war stories, and editable Python running in your browser.</p>
         <div class="cta-row">
           ${started&&resume?`<button class="btn primary lg" data-slug="${resume.slug}">Continue · Ch ${resume.id}: ${esc(resume.title)}</button>`:`<button class="btn primary lg" data-slug="${CHAPTERS[0].slug}">Start chapter 1 →</button>`}
           <button class="btn lg" id="homeCheat">📋 Cheat sheet</button>
@@ -2065,6 +2123,8 @@ function renderHome(host){
       <div class="stat"><b>0</b><span>installs needed</span></div>
     </div>
 
+    ${incidentsHTML()}
+
     ${started?`<section class="card reveal"><div class="kicker">Your progress</div><div class="sim-controls" style="justify-content:space-between"><span><b>${state.completed.size}</b> of ${CHAPTERS.length} chapters mastered · <b>${state.xp}</b> XP</span><span class="lbl">${Math.round(state.completed.size/CHAPTERS.length*100)}%</span></div><div class="progress-bar"><i style="width:${state.completed.size/CHAPTERS.length*100}%"></i></div></section>`:""}
 
     <section class="card reveal">
@@ -2081,16 +2141,19 @@ function renderHome(host){
         return`<div class="track-card"><div class="lbl">${esc(tr.split(" · ")[0])} · ${done}/${chs.length}</div><h3>${esc(tr.split(" · ")[1])}</h3>${chs.map(c=>`<button class="ch-link" data-slug="${c.slug}"><span>${c.id}. ${esc(c.title)}</span><span class="${state.completed.has(c.slug)?"ok":""}">${state.completed.has(c.slug)?"✓":"→"}</span></button>`).join("")}</div>`}).join("")}</div>
     </section>
 
+    ${communityHTML()}
+
     <section class="card reveal">
       <div class="kicker">Built with</div>
       <div class="chips"><span class="tag">Vanilla JavaScript</span><span class="tag">HTML &amp; CSS</span><span class="tag">Pyodide (CPython → WebAssembly)</span><span class="tag">Canvas</span><span class="tag">localStorage</span><span class="tag">Single file · no build step</span></div>
-      <div class="author" style="margin-top:16px"><div class="avatar">${esc(initials(SITE.author))}</div><div><b>${esc(SITE.author)}</b><div style="font-size:13px;color:var(--muted)">${esc(SITE.role)} · designed and built Python to Scale</div></div><button class="btn" data-route="about" style="margin-left:auto">About the project →</button></div>
+      <div class="author" style="margin-top:16px"><div class="avatar">${esc(initials(SITE.author))}</div><div><b>${esc(SITE.author)}</b><div style="font-size:13px;color:var(--muted)">${esc(SITE.role)}</div></div><button class="btn" data-route="about" style="margin-left:auto">About the project →</button></div>
     </section>
     ${siteFoot()}
   </div>`;
   startTerm($id("termBody"),simCtx);
   $id("homeCheat").onclick=openCheat;
   wireRoutes(host);
+  wireShare(host);
   setNav(null,CHAPTERS[0].slug,started&&resume?"Continue →":"Start →");
   if(started&&resume){NAV.next=resume.slug;$id("nextBtn").onclick=()=>go(resume.slug)}
   document.title="Python to Scale — Interactive Advanced Python Engineering Guide";
@@ -2258,8 +2321,8 @@ function renderChapter(host,ch){
     </section>
 
     <section class="card reveal next-card">
-      ${nextCh?`<div><div class="kicker">Up next · chapter ${nextCh.id}</div><b style="font-family:Newsreader,Georgia,serif;font-size:20px">${esc(nextCh.title)}</b><div style="font-size:13px;color:var(--muted)">${md(nextCh.subtitle)}</div></div><button class="btn primary lg" data-slug="${nextCh.slug}">Continue →</button>`
-      :`<div><div class="kicker">Finish line</div><b style="font-family:Newsreader,Georgia,serif;font-size:20px">That was the last chapter</b><div style="font-size:13px;color:var(--muted)">Master every chapter to unlock your printable certificate.</div></div><button class="btn primary lg" data-route="certificate">🏆 Certificate</button>`}
+      ${nextCh?`<div><div class="kicker">Up next · chapter ${nextCh.id}</div><b style="font-family:Newsreader,Georgia,serif;font-size:20px">${esc(nextCh.title)}</b><div style="font-size:13px;color:var(--muted)">${md(nextCh.subtitle)}</div></div><div class="cta-row"><button class="btn lg" data-share="${ch.slug}">🔗 Share chapter</button><button class="btn primary lg" data-slug="${nextCh.slug}">Continue →</button></div>`
+      :`<div><div class="kicker">Finish line</div><b style="font-family:Newsreader,Georgia,serif;font-size:20px">That was the last chapter</b><div style="font-size:13px;color:var(--muted)">Master every chapter to unlock your printable certificate.</div></div><div class="cta-row"><button class="btn lg" data-share="${ch.slug}">🔗 Share chapter</button><button class="btn primary lg" data-route="certificate">🏆 Certificate</button></div>`}
     </section>
     ${siteFoot()}
   </div>`;
@@ -2333,6 +2396,7 @@ function renderChapter(host,ch){
   });
 
   wireRoutes(host);
+  wireShare(host);
   setChapterNav(idx);
   document.title=`${ch.title} · Python to Scale`;
 }

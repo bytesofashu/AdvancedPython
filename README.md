@@ -1,10 +1,16 @@
 # 🐍 Python to Scale
 
+> **Most Python tutorials stop right where production outages begin.**
+
 **An interactive field guide to advanced Python engineering.** Sixteen chapters explain CPython internals, concurrency, performance, safety and production reliability through real incidents, plain-English analogies, live simulations and runnable in-browser Python.
 
 **Live demo:** https://bytesofashu.github.io/AdvancedPython/
 
-> Single HTML file · no framework · no build step · works offline after first load (except the Python runtime)
+> Single HTML file · no framework · no build step · no sign-up
+
+![Python to Scale](og-image.png)
+
+🎬 **[Watch the 50-second demo](media/python-to-scale-launch.mp4)**: four real outages replayed in the live labs.
 
 ---
 
@@ -69,7 +75,7 @@ const SITE = {
 };
 ```
 
-Also replace `Your Name` in the `<meta name="author">` tag and in `LICENSE`.
+The author name also appears in the `<meta name="author">` tag and in `LICENSE`.
 
 ## Architecture
 
@@ -101,6 +107,14 @@ The simulations are **teaching models**. They show the *shape* of each behavior 
 
 Current Chrome, Edge, Firefox and Safari on desktop and mobile. Running Python needs an internet connection the first time.
 
+## Help write Chapter 17
+
+This is a living field guide. The best ideas get folded into the next version, with credit to contributors.
+
+- 🐛 **[Pitch Chapter 17](https://github.com/bytesofashu/AdvancedPython/issues/new?template=chapter-proposal.yml)**: the nastiest Python production bug you've debugged
+- 🔬 **[Push a lab deeper](https://github.com/bytesofashu/AdvancedPython/issues/new?template=simulation-idea.yml)**: free-threaded 3.13t, asyncio cancellation traps, multiprocessing pickle overhead, connection pool exhaustion…
+- 🧐 **[Challenge a claim](https://github.com/bytesofashu/AdvancedPython/issues/new?template=correction.yml)**: spot something oversimplified? Call it out.
+
 ## License
 
-[MIT](LICENSE) © 2026 Your Name
+[MIT](LICENSE) © 2026 bytesofashu

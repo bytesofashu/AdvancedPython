@@ -1,0 +1,40 @@
+name: "🔬 Push a lab deeper"
+description: Suggest an edge case or a deeper simulation for an existing chapter.
+title: "[Simulation] "
+labels: ["simulation"]
+body:
+  - type: dropdown
+    id: chapter
+    attributes:
+      label: Which chapter?
+      options:
+        - "1. Memory model"
+        - "2. Descriptors & metaclasses"
+        - "3. Data structures"
+        - "4. Bytecode & PEP 659"
+        - "5. Generators"
+        - "6. Asyncio & the event loop"
+        - "7. The GIL & 3.13t"
+        - "8. Closures & AST"
+        - "9. Context managers"
+        - "10. Typing & Protocols"
+        - "11. Zero-copy"
+        - "12. Profiling & caching"
+        - "13. C / Rust boundaries"
+        - "14. Backpressure & retries"
+        - "15. Observability"
+        - "16. Packaging & shutdown"
+        - "New topic"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the lab show?
+      description: For example free-threaded 3.13t, asyncio cancellation traps, multiprocessing pickle overhead, connection pool exhaustion.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you?
