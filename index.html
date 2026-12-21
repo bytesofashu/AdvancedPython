@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Python to Scale — Interactive Advanced Python Engineering Guide</title>
+<meta name="description" content="Python to Scale is an interactive field guide to advanced Python engineering: memory model, bytecode, asyncio, the GIL, zero-copy I/O, resilience and production delivery. 16 chapters with live simulations and in-browser Python." />
+<meta name="author" content="Your Name" />
+<meta name="theme-color" content="#1e40af" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Python to Scale — Interactive Engineering Lab" />
+<meta property="og:description" content="16 chapters, 16 live simulations and runnable in-browser Python covering CPython internals, concurrency, performance and production reliability." />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#fff;--sidebar:#faf9f6;--surface:#f8fafc;--ink:#172033;--muted:#64748b;
+  --border:#e2e8f0;--border2:#cbd5e1;--accent:#1e40af;--accent2:#2563eb;--accent-soft:#eff6ff;
+  --amber-bg:#fffbeb;--amber-bd:#fcd34d;--amber-ink:#92400e;
+  --green-bg:#f0fdf4;--green-bd:#86efac;--green-ink:#166534;
+  --red-bg:#fef2f2;--red-bd:#fecaca;--red-ink:#991b1b;
+  --code-bg:#0f172a;--code-ink:#e2e8f0;--shadow:0 6px 24px rgba(15,23,42,.05)
+}
+[data-theme=dark]{
+  --bg:#0e1420;--sidebar:#0b101a;--surface:#141c2b;--ink:#e6ebf5;--muted:#93a1ba;
+  --border:#222d42;--border2:#34425e;--accent:#8ab4ff;--accent2:#6ea0ff;--accent-soft:#16233d;
+  --amber-bg:#2a2210;--amber-bd:#6b551a;--amber-ink:#f6d98a;
+  --green-bg:#0f2619;--green-bd:#1f6b3c;--green-ink:#8be0a8;
+  --red-bg:#2b1414;--red-bd:#7a2a2a;--red-ink:#ffb4b4;
+  --code-bg:#070b13;--shadow:0 6px 24px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;line-height:1.6;transition:background .3s,color .3s;overflow-x:hidden}
+a{color:var(--accent)}
+code{font-family:'JetBrains Mono',monospace;font-size:.87em;background:var(--surface);border:1px solid var(--border);padding:1px 5px;border-radius:5px}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.skip{position:fixed;left:-999px;top:8px;z-index:300;background:var(--accent2);color:#fff;border:0;padding:9px 13px;border-radius:8px;font-weight:600;cursor:pointer}
+.skip:focus{left:8px}
+#readProgress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent2),#16a34a);z-index:100;transition:width .15s}
+aside{width:300px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);padding:20px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.brand{font-family:Newsreader,Georgia,serif;font-size:21px;font-weight:700;line-height:1.2;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:0}
+.brand span{display:block;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.icon-btn{border:1px solid var(--border2);background:var(--bg);color:var(--ink);border-radius:9px;width:34px;height:34px;cursor:pointer;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{border-color:var(--accent2)}
+.side-links{display:flex;gap:6px}
+.side-links .btn{flex:1;padding:6px 4px;font-size:11.5px;white-space:nowrap;min-width:0}
+.side-links .btn.on{background:var(--accent-soft);border-color:var(--accent2);color:var(--accent)}
+.search-input{width:100%;padding:8px 11px;border:1px solid var(--border2);border-radius:9px;font-size:13px;background:var(--bg);color:var(--ink);outline:none}
+.search-input:focus{border-color:var(--accent2)}
+.track-label{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 5px 6px}
+.nav-item{width:100%;text-align:left;border:1px solid transparent;background:transparent;padding:7px 10px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink);opacity:.86;transition:all .15s}
+.nav-item:hover{background:var(--surface);opacity:1}
+.nav-item.active{background:var(--accent-soft);border-color:var(--border2);color:var(--accent);font-weight:600;opacity:1}
+.nav-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0}
+.nav-item.done .nav-dot{background:#16a34a;border-color:#16a34a}
+.nav-item.active .nav-dot{border-color:var(--accent2)}
+.progress-box{margin-top:auto;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:12px;color:var(--muted)}
+.progress-box .row{display:flex;justify-content:space-between;align-items:center}
+.progress-bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:7px}
+.progress-bar i{display:block;height:100%;background:var(--accent2);transition:width .4s}
+.xp{font:600 12px 'JetBrains Mono',monospace;color:var(--accent)}
+.link-btn{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;margin-top:6px;padding:0}
+.link-btn:hover{color:var(--red-ink)}
+
+main{flex:1;min-width:0;max-width:980px;margin:0 auto;padding:34px 32px 120px}
+#mainContent:focus{outline:none}
+.breadcrumb{font:11px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.04em;margin-bottom:8px}
+h1.chapter-title{font-family:Newsreader,Georgia,serif;font-size:38px;font-weight:700;line-height:1.15;margin-bottom:10px}
+.chapter-subtitle{font-size:16px;color:var(--muted);margin-bottom:14px;max-width:70ch}
+.meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tag{font:600 11px 'JetBrains Mono',monospace;padding:4px 10px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);color:var(--ink)}
+.tag.ok{background:var(--green-bg);border-color:var(--green-bd);color:var(--green-ink)}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:22px 24px;margin-bottom:22px;box-shadow:var(--shadow)}
+.card h2{font-family:Newsreader,Georgia,serif;font-size:24px;margin:2px 0 6px}
+.card h3{font-size:15px;font-weight:700;margin:14px 0 6px}
+.kicker{font:600 10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+.story-text{font-family:Newsreader,Georgia,serif;font-size:18px;line-height:1.75;color:var(--ink);opacity:.93}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* Analogy Theatre */
+.theatre{margin-top:18px;border:1px solid var(--amber-bd);background:var(--amber-bg);border-radius:14px;padding:16px 18px;color:var(--amber-ink)}
+.theatre .head{font-size:14px;margin-bottom:10px}
+.stage{display:flex;gap:26px;justify-content:center;align-items:flex-end;height:78px;font-size:42px;margin-bottom:6px}
+.actor{display:inline-block;animation:bob 3s ease-in-out infinite;transition:transform .35s,filter .35s;filter:grayscale(.6) opacity(.7);cursor:pointer}
+.actor:nth-child(2){animation-delay:.5s}.actor:nth-child(3){animation-delay:1s}
+.actor.on{transform:scale(1.32) translateY(-6px);filter:none;animation-play-state:paused}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.beats{list-style:none;display:grid;gap:6px}
+.beats li{font-size:13.5px;padding:7px 11px;border-radius:9px;border:1px solid transparent;opacity:.68;transition:all .3s;cursor:pointer}
+.beats li.on{opacity:1;background:rgba(255,255,255,.6);border-color:var(--amber-bd);transform:translateX(4px)}
+[data-theme=dark] .beats li.on{background:rgba(255,255,255,.06)}
+
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.glossary-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted);transition:transform .2s,border-color .2s}
+.glossary-item:hover{transform:translateY(-2px);border-color:var(--accent2)}
+.glossary-item strong{display:block;font:600 11px 'JetBrains Mono',monospace;color:var(--ink);margin-bottom:3px}
+
+.note{padding:12px 15px;border-radius:11px;background:var(--surface);border:1px solid var(--border);font-size:13.5px;line-height:1.6;color:var(--ink)}
+.note.good{background:var(--green-bg);border-color:var(--green-bd);color:var(--green-ink)}
+.note.bad{background:var(--red-bg);border-color:var(--red-bd);color:var(--red-ink)}
+.note.warn{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber-ink)}
+.mental{font-family:Newsreader,Georgia,serif;font-size:17px;line-height:1.7}
+pre.code{white-space:pre;overflow:auto;background:var(--code-bg);color:var(--code-ink);padding:15px;border-radius:12px;font:12.5px/1.65 'JetBrains Mono',monospace;margin-top:8px}
+.list{padding-left:19px;color:var(--ink);opacity:.92;font-size:13.5px;line-height:1.65}
+.list li{margin:5px 0}
+
+.dmatrix{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.dbox{padding:13px 15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:13px}
+.dbox.use{border-color:var(--green-bd);background:var(--green-bg);color:var(--green-ink)}
+.dbox.avoid{border-color:var(--red-bd);background:var(--red-bg);color:var(--red-ink)}
+.dbox h4{font:700 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.dbox ul{padding-left:16px;line-height:1.55}
+
+/* Controls */
+.btn,.btn-pill,.seg button{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.btn{border:1px solid var(--border2);border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--ink);cursor:pointer;transition:all .15s;text-decoration:none}
+.btn:hover{transform:translateY(-1px);border-color:var(--accent2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.btn.good{background:var(--green-bg);border-color:var(--green-bd);color:var(--green-ink)}
+.btn.warn{background:var(--red-bg);border-color:var(--red-bd);color:var(--red-ink)}
+.btn.ghost{background:transparent}
+.btn.lg{padding:11px 18px;font-size:14px;min-height:44px;border-radius:11px}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;max-width:100%}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--accent2);color:#fff}
+.seg button.on.bad{background:#dc2626}.seg button.on.ok{background:#16a34a}
+.sim-controls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0}
+.lbl{font:600 11px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.04em}
+.chk{font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.inp{width:84px;padding:7px 9px;border:1px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--ink);font-size:13px}
+input[type=range]{accent-color:var(--accent2);vertical-align:middle;flex:1 1 130px;min-width:110px;max-width:220px}
+.sim{background:linear-gradient(180deg,var(--bg),var(--surface))}
+.sim-desc{font-size:14px;color:var(--muted);margin-bottom:8px;max-width:75ch}
+.meter{height:12px;border-radius:99px;background:var(--border);overflow:hidden;position:relative}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#f59e0b);transition:width .45s ease,background .35s}
+.meter i.red{background:linear-gradient(90deg,#f59e0b,#dc2626)}
+.meter i.blue{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+canvas.sp{width:100%;height:70px;display:block;margin-top:8px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+
+.trace-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.trace-stage{min-height:110px;padding:12px 11px;border:1px solid var(--border2);border-radius:12px;background:var(--bg);transition:all .3s;opacity:.55}
+.trace-stage.active{opacity:1;transform:translateY(-4px);border-color:var(--accent2);background:var(--accent-soft);box-shadow:0 8px 18px rgba(37,99,235,.14)}
+.trace-stage.done{opacity:1;border-color:var(--green-bd);background:var(--green-bg)}
+.trace-stage b{display:block;font:600 10.5px 'JetBrains Mono',monospace;color:var(--accent);margin-bottom:6px}
+.trace-stage strong{display:block;font-size:12px;color:var(--ink);margin-bottom:4px}
+.trace-stage span{font-size:11px;line-height:1.45;color:var(--muted)}
+.trace-prog{height:4px;background:var(--border);border-radius:10px;overflow:hidden;margin-top:10px}
+.trace-prog i{display:block;height:100%;width:25%;background:var(--accent2);transition:width .35s}
+
+.bf-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+.bf-grid.side{grid-template-columns:1fr 1fr}
+.bf-box{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface);min-width:0}
+.bf-box.bad{border-color:var(--red-bd)}
+.bf-box.good{border-color:var(--green-bd)}
+
+/* Sim widgets */
+.balloons{display:flex;gap:10px;flex-wrap:wrap;min-height:124px;margin:10px 0;padding:12px;border:1px dashed var(--border2);border-radius:12px;align-items:flex-start}
+.balloon{width:102px;text-align:center;animation:pop .35s ease;transition:transform .8s ease,opacity .8s ease}
+.balloon.freed{transform:translateY(-70px) scale(.6);opacity:0}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.bl{font-size:32px;position:relative}.bl b{position:absolute;right:18px;top:-4px;font:700 11px 'JetBrains Mono',monospace;background:var(--accent2);color:#fff;border-radius:99px;padding:1px 6px}
+.hid{font:10px 'JetBrains Mono',monospace;color:var(--muted)}
+.hold{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.hold span{font:10px 'JetBrains Mono',monospace;background:var(--accent-soft);border:1px solid var(--border2);border-radius:6px;padding:1px 4px;color:var(--accent)}
+.hold span.none{background:var(--red-bg);color:var(--red-ink);border-color:var(--red-bd)}
+.empty,.more{color:var(--muted);font-size:13px;align-self:center}
+.ladder{display:grid;gap:8px;margin:10px 0}
+.rung{display:flex;gap:10px;align-items:center;padding:10px 13px;border:1px solid var(--border2);border-radius:11px;background:var(--bg);font-size:13px;transition:all .3s;opacity:.62}
+.rung b{font:700 11px 'JetBrains Mono',monospace;background:var(--surface);border:1px solid var(--border2);border-radius:7px;padding:2px 7px}
+.rung.visit{opacity:1;border-color:var(--amber-bd);background:var(--amber-bg);transform:translateX(6px)}
+.rung.hit{opacity:1;border-color:var(--green-bd);background:var(--green-bg);color:var(--green-ink);transform:translateX(10px)}
+.rung.err{opacity:1;border-color:var(--red-bd);background:var(--red-bg);color:var(--red-ink)}
+.lane-title{font:600 12px 'JetBrains Mono',monospace;margin:12px 0 5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cells{display:grid;grid-template-columns:repeat(20,1fr);gap:4px}
+.cell{height:26px;border-radius:6px;background:var(--surface);border:1px solid var(--border2);transition:all .25s;font:9px/24px 'JetBrains Mono',monospace;text-align:center;color:var(--muted)}
+.cell.mem{background:var(--amber-bg);border-color:var(--amber-bd)}
+.cell.cur{background:var(--accent2);border-color:var(--accent2);color:#fff;transform:translateY(-4px) scale(1.12);box-shadow:0 6px 12px rgba(37,99,235,.3)}
+.cell.done{background:var(--green-bg);border-color:var(--green-bd)}
+.cell.hitc{background:#16a34a;color:#fff;border-color:#16a34a}
+.cell.scan{background:var(--amber-bd);border-color:var(--amber-bd)}
+.cell.dim{opacity:.25}
+.gantt{position:relative;border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:8px;overflow:hidden}
+.g-lane{position:relative;height:20px;margin:3px 0;background:var(--surface);border-radius:5px}
+.g-lane span.nm{position:absolute;left:5px;top:2px;font:9px 'JetBrains Mono',monospace;color:var(--muted);z-index:2}
+.seg-b{position:absolute;top:0;height:100%;border-radius:4px}
+.seg-b.cpu{background:#2563eb}.seg-b.io{background:repeating-linear-gradient(45deg,#94a3b8,#94a3b8 4px,#cbd5e1 4px,#cbd5e1 8px)}
+.seg-b.block{background:#dc2626}.seg-b.queued{background:#f59e0b44}
+.curtain{position:absolute;top:0;bottom:0;right:0;left:0;background:var(--bg);opacity:.96;z-index:5;transition:left linear}
+.workers{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.worker{width:44px;height:44px;border-radius:50%;border:2px solid var(--border2);display:grid;place-items:center;font-size:19px;transition:all .25s;background:var(--bg)}
+.worker.lit{border-color:#16a34a;background:var(--green-bg);transform:scale(1.1)}
+.worker.gil{border-color:#f59e0b;background:var(--amber-bg);transform:scale(1.18);box-shadow:0 0 0 5px #f59e0b33}
+.barrow{display:grid;grid-template-columns:155px 1fr 85px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}
+.bar{height:15px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tree{overflow:auto;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);min-height:105px}
+.tn{display:flex;flex-direction:column;align-items:center}
+.kids{display:flex;gap:12px;margin-top:12px;padding-top:12px;border-top:2px solid var(--border2)}
+.chip{font:600 11px 'JetBrains Mono',monospace;padding:5px 9px;border-radius:9px;border:1.5px solid var(--green-bd);background:var(--green-bg);color:var(--green-ink);text-align:center;transition:all .3s;white-space:nowrap}
+.chip.bad{border-color:var(--red-bd);background:var(--red-bg);color:var(--red-ink)}
+.chip small{display:block;font:400 9.5px Inter,sans-serif;margin-top:2px;max-width:140px;white-space:normal}
+.chip em{display:block;font-style:normal;color:var(--accent);font-size:11.5px}
+.chip.run{transform:scale(1.15);box-shadow:0 0 0 4px #2563eb44;border-color:var(--accent2)}
+.bytes{display:flex;gap:2px;overflow-x:auto;position:relative;padding:22px 0 6px}
+.bytes .b{flex:0 0 22px;height:30px;border-radius:4px;background:var(--surface);border:1px solid var(--border2);font:9px/28px 'JetBrains Mono',monospace;text-align:center;color:var(--muted)}
+.bytes .b.h{background:var(--accent-soft);color:var(--accent)}
+.view{position:absolute;top:12px;height:50px;border:2px solid #16a34a;background:#16a34a22;border-radius:7px;transition:left .45s,width .45s,opacity .3s;pointer-events:none}
+.heap{display:flex;flex-wrap:wrap;gap:6px;min-height:42px;margin-top:8px;padding:8px;border:1px dashed var(--border2);border-radius:10px}
+.chunk{height:26px;padding:0 8px;border-radius:6px;background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber-ink);font:10px/24px 'JetBrains Mono',monospace;text-align:center;animation:pop .3s ease}
+.slots{display:flex;gap:6px;flex-wrap:wrap;min-height:46px;padding:10px;border:1px dashed var(--border2);border-radius:12px;margin:8px 0}
+.slot{padding:7px 10px;border-radius:9px;border:1px solid var(--border2);background:var(--bg);font:600 11px 'JetBrains Mono',monospace;transition:all .3s}
+.slot.hit{background:var(--green-bg);border-color:var(--green-bd);color:var(--green-ink);transform:translateY(-4px)}
+.slot.miss{background:var(--red-bg);border-color:var(--red-bd);color:var(--red-ink);animation:pop .3s}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stat{flex:1;min-width:90px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+.stat b{display:block;font:700 17px 'JetBrains Mono',monospace}.stat span{font-size:11px;color:var(--muted)}
+.steps{display:grid;gap:7px;margin:10px 0}
+.step{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--border2);border-radius:10px;font-size:13px;opacity:.5;transition:all .3s;background:var(--bg)}
+.step.on{opacity:1;border-color:var(--accent2);background:var(--accent-soft);transform:translateX(6px)}
+.step.ok{opacity:1;border-color:var(--green-bd);background:var(--green-bg);color:var(--green-ink)}
+.step.no{opacity:1;border-color:var(--red-bd);background:var(--red-bg);color:var(--red-ink)}
+.fds{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.fd{width:36px;height:36px;border-radius:8px;border:1px solid var(--border2);display:grid;place-items:center;font-size:15px;background:var(--bg);transition:all .3s}
+.fd.leak{background:var(--red-bg);border-color:var(--red-bd)}
+.wf{border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--bg)}
+.wf-row{display:grid;grid-template-columns:135px 1fr 60px;gap:8px;align-items:center;margin:4px 0;font:11px 'JetBrains Mono',monospace}
+.wf-track{position:relative;height:16px;background:var(--surface);border-radius:5px}
+.wf-bar{position:absolute;top:0;height:100%;border-radius:5px;transform-origin:left;transform:scaleX(0);transition:transform .5s}
+.wf-bar.in{transform:scaleX(1)}
+.logbox{max-height:135px;overflow:auto;background:var(--code-bg);color:#86efac;font:10.5px/1.5 'JetBrains Mono',monospace;padding:10px;border-radius:10px;margin-top:8px;white-space:pre-wrap;word-break:break-all}
+.vm-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin:10px 0}
+.vm-box{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg)}
+.bc-row{font:11.5px 'JetBrains Mono',monospace;padding:5px 8px;border-radius:7px;display:flex;justify-content:space-between;gap:8px;transition:all .2s}
+.bc-row.ip{background:var(--accent-soft);color:var(--accent);font-weight:700;border:1px solid var(--accent2)}
+.stack-col{display:flex;flex-direction:column-reverse;gap:6px;min-height:110px;padding:8px;border:1px dashed var(--border2);border-radius:10px}
+.stack-item{padding:6px 10px;border-radius:8px;background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green-ink);font:600 12px 'JetBrains Mono',monospace;text-align:center;animation:pop .25s ease}
+.impact{display:grid;gap:8px;margin-top:12px}
+.impact .barrow{grid-template-columns:130px 1fr 150px}
+
+.quiz-q{font-weight:600;margin:12px 0 4px;font-size:14.5px}
+.quiz-opt{display:block;width:100%;text-align:left;padding:11px 14px;margin-top:7px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);font-size:13.5px;color:var(--ink);cursor:pointer;transition:all .15s}
+.quiz-opt:hover{background:var(--surface);transform:translateX(3px)}
+.quiz-opt.correct{background:var(--green-bg);border-color:var(--green-bd);color:var(--green-ink);font-weight:600}
+.quiz-opt.wrong{background:var(--red-bg);border-color:var(--red-bd);color:var(--red-ink);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.quiz-exp{margin-top:8px;padding:10px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:13px}
+
+.pyedit{width:100%;font:12.5px/1.6 'JetBrains Mono',monospace;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--border2);border-radius:12px;padding:14px;resize:vertical;outline:none;tab-size:4}
+.pyedit:focus{border-color:var(--accent2)}
+.pyout{white-space:pre-wrap;word-break:break-word;background:var(--code-bg);color:#86efac;font:12px/1.6 'JetBrains Mono',monospace;padding:12px 14px;border-radius:12px;margin-top:10px;min-height:44px;max-height:260px;overflow:auto}
+.pyout.busy{color:#93c5fd}.pyout.err{color:#fca5a5}
+
+/* Home */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center;margin:8px 0 28px}
+.hero h1{font-family:Newsreader,Georgia,serif;font-size:54px;line-height:1.04;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--accent2)}
+.hero .lead{font-size:17px;color:var(--muted);margin:14px 0 22px;max-width:56ch}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap}
+.term{background:var(--code-bg);color:#e2e8f0;border-radius:16px;padding:16px 18px;font:12.5px/1.75 'JetBrains Mono',monospace;min-height:230px;box-shadow:0 20px 40px rgba(15,23,42,.18);border:1px solid #1e293b}
+.term .dots{display:flex;gap:6px;margin-bottom:12px}.term .dots i{width:10px;height:10px;border-radius:50%;display:block}
+.term .ln{white-space:pre-wrap;word-break:break-word}.term .p{color:#86efac}.term .o{color:#93c5fd;margin-bottom:6px}
+.cursor{display:inline-block;width:7px;height:14px;background:#e2e8f0;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.stat-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:26px}
+.stat-strip .stat{text-align:center}.stat-strip .stat b{font-size:26px;color:var(--accent)}
+.track-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.track-card{border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--bg);box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.track-card:hover{transform:translateY(-3px);border-color:var(--accent2)}
+.track-card h3{font-family:Newsreader,Georgia,serif;font-size:19px;margin:4px 0 8px}
+.ch-link{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--border);color:var(--ink);font-size:13px;padding:7px 0;cursor:pointer}
+.ch-link:hover{color:var(--accent)}
+.ch-link .ok{color:#16a34a}
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.flow div{border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;font-size:12px;background:var(--surface)}
+.flow b{display:block;font-size:22px;margin-bottom:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.author{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),#16a34a);color:#fff;display:grid;place-items:center;font:700 20px Newsreader,Georgia,serif;flex-shrink:0}
+.site-foot{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.next-card{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+
+/* Certificate */
+.cert{border:2px solid var(--accent2);border-radius:18px;padding:44px 30px;text-align:center;background:linear-gradient(180deg,var(--bg),var(--accent-soft));position:relative}
+.cert:before{content:"";position:absolute;inset:9px;border:1px dashed var(--border2);border-radius:12px;pointer-events:none}
+.cert h1{font-family:Newsreader,Georgia,serif;font-size:40px;line-height:1.1;margin:6px 0}
+.cert .who{font-family:Newsreader,Georgia,serif;font-size:34px;font-style:italic;border-bottom:1px solid var(--border2);display:inline-block;padding:4px 30px;margin:12px 0;min-width:280px}
+.cert .seal{font-size:46px}
+
+.bottom-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border:1px solid var(--border2);box-shadow:0 12px 32px rgba(15,23,42,.14);border-radius:99px;padding:6px 10px;display:flex;align-items:center;gap:10px;z-index:50;max-width:96vw}
+.btn-pill{border:1px solid var(--border);background:var(--bg);color:var(--ink);padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:600;cursor:pointer}
+.btn-pill.primary{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.btn-pill:disabled{opacity:.4;cursor:not-allowed}
+.step-dots{display:flex;gap:5px;flex-wrap:nowrap}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);cursor:pointer;transition:transform .2s;border:0;padding:0}
+.step-dot.active{background:var(--accent2);transform:scale(1.4)}.step-dot.done{background:#16a34a}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+.toast{position:fixed;top:16px;right:16px;z-index:250;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;transform:translateY(-20px);opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.toast.show{transform:none;opacity:1}
+
+.modal-back{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);z-index:150;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-back.open{display:flex}
+.modal{background:var(--bg);color:var(--ink);border:1px solid var(--border2);border-radius:18px;max-width:860px;width:100%;max-height:86vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal h3{margin:14px 0 6px;font-size:15px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px}
+.table-wrap{overflow-x:auto}
+.ctable{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 14px;min-width:560px}
+.ctable th,.ctable td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+.ctable th{background:var(--surface);font:600 11px 'JetBrains Mono',monospace;text-transform:uppercase;color:var(--muted)}
+
+.chapter-enter{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#menuBtn{display:none}
+@media(max-width:880px){
+  body{flex-direction:column}
+  aside{width:100%;height:auto;position:sticky;top:0;z-index:60;border-right:0;border-bottom:1px solid var(--border);padding:10px 14px;gap:10px}
+  aside .search-input,aside nav,aside .progress-box,aside .side-links{display:none}
+  aside.open{max-height:86vh;overflow-y:auto;box-shadow:0 12px 30px rgba(15,23,42,.18)}
+  aside.open .search-input,aside.open nav,aside.open .progress-box{display:block}
+  aside.open .side-links{display:flex}
+  aside.open nav{max-height:46vh;overflow-y:auto}
+  #menuBtn{display:inline-flex}
+  .brand{font-size:17px}
+  main{padding:20px 14px 115px;max-width:100%}
+  h1.chapter-title{font-size:28px}
+  .card{padding:16px;border-radius:14px}
+  .card h2{font-size:21px}
+  .story-text{font-size:16.5px}
+  .trace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bf-grid.side,.dmatrix,.vm-grid,.hero{grid-template-columns:1fr}
+  .hero h1{font-size:38px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .barrow,.impact .barrow{grid-template-columns:90px 1fr 80px;font-size:12px}
+  .wf-row{grid-template-columns:92px 1fr 48px;font-size:10.5px}
+  #g1,#g2,#g3{grid-template-columns:repeat(8,1fr)!important}
+  .stage{font-size:34px;gap:16px;height:70px}
+  .seg{flex-wrap:wrap}.seg button{flex:1 1 auto}
+  .step-dots{display:none}
+  .bottom-nav{left:10px;right:10px;transform:none;width:auto;justify-content:space-between;bottom:12px}
+  .cert h1{font-size:30px}.cert .who{font-size:26px;min-width:0}
+  .pyedit,.pyout,pre.code{font-size:11.5px}
+}
+@media(max-width:520px){
+  .glossary-grid{grid-template-columns:1fr}
+  .barrow,.impact .barrow{grid-template-columns:72px 1fr 70px}
+  .stat b{font-size:16px}
+  .hero h1{font-size:32px}
+}
+@media(hover:none),(pointer:coarse){
+  .btn,.btn-pill,.seg button,.quiz-opt,.icon-btn{min-height:44px}
+  .icon-btn{width:44px}
+  .nav-item{min-height:42px}
+  .btn:hover,.quiz-opt:hover,.glossary-item:hover,.track-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media print{
+  aside,.bottom-nav,#readProgress,#confetti,.toast,.modal-back,.no-print,.skip{display:none!important}
+  body{display:block;background:#fff;color:#000}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;break-inside:avoid}
+  .reveal{opacity:1;transform:none}
+  .cert{margin-top:40px}
+}
+</style>
+</head>
+<body>
+<button class="skip" id="skipBtn">Skip to content</button>
+<div id="readProgress" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<aside id="sidebar" aria-label="Guide navigation">
+  <div class="top-row">
+    <button class="brand" id="brandBtn" title="Home"><span>Engineering Field Guide</span>Python to Scale</button>
+    <div style="display:flex;gap:6px">
+      <button class="icon-btn" id="cheatBtn" title="Quick reference cheat sheet" aria-label="Open cheat sheet">📋</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle dark mode">🌙</button>
+      <button class="icon-btn" id="menuBtn" aria-label="Toggle chapter menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div class="side-links">
+    <button class="btn" data-route="home">🏠 Home</button>
+    <button class="btn" data-route="about">ℹ️ About</button>
+    <button class="btn" data-route="certificate">🏆 Certificate</button>
+  </div>
+  <input id="searchBox" class="search-input" type="search" placeholder="Filter chapters or terms…" aria-label="Filter chapters" />
+  <nav id="sidebarNav" aria-label="Chapters"></nav>
+  <div class="progress-box">
+    <div class="row"><strong>Mastery</strong><span id="progressText">0 / 16</span></div>
+    <div class="progress-bar"><i id="progressFill"></i></div>
+    <div class="row" style="margin-top:8px"><span>Experience</span><span class="xp" id="xpText">0 XP</span></div>
+    <div style="margin-top:5px;font-size:11px">Use ← → keys to switch chapters.</div>
+    <button class="link-btn" id="resetProgBtn">Reset progress</button>
+  </div>
+</aside>
+
+<main id="main"><div id="mainContent" tabindex="-1"></div></main>
+
+<div class="bottom-nav no-print">
+  <button id="prevBtn" class="btn-pill">← Prev</button>
+  <div id="stepDots" class="step-dots"></div>
+  <button id="nextBtn" class="btn-pill primary">Next →</button>
+</div>
+
+<div class="modal-back no-print" id="cheatModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+    <div class="modal-head">
+      <div>
+        <div class="kicker">Quick Reference</div>
+        <h2 id="cheatTitle" style="font-family:Newsreader,Georgia,serif;font-size:26px">Advanced Python Engineering Cheat Sheet</h2>
+      </div>
+      <button class="btn" id="closeCheat">✕ Close</button>
+    </div>
+    <h3>1. Big-O complexity (CPython)</h3>
+    <div class="table-wrap"><table class="ctable">
+      <tr><th>Structure</th><th>Lookup <code>x in s</code></th><th>Append / push</th><th>Pop front</th><th>Best used for</th></tr>
+      <tr><td><code>list</code></td><td>O(n)</td><td>O(1) amortized</td><td>O(n)</td><td>Ordered sequences, indexing, sorting</td></tr>
+      <tr><td><code>set</code> / <code>dict</code></td><td>O(1) avg</td><td>O(1) avg</td><td>—</td><td>Membership tests, deduplication, maps</td></tr>
+      <tr><td><code>deque</code></td><td>O(n)</td><td>O(1) both ends</td><td>O(1)</td><td>Queues, sliding windows (<code>maxlen</code>)</td></tr>
+      <tr><td><code>heapq</code></td><td>O(n)</td><td>O(log n)</td><td>O(log n) min</td><td>Priority queues, top-K streams</td></tr>
+      <tr><td><code>bisect</code></td><td>O(log n)</td><td>O(n) insert</td><td>—</td><td>Static sorted ranges and thresholds</td></tr>
+    </table></div>
+    <h3>2. Concurrency decision tree</h3>
+    <div class="table-wrap"><table class="ctable">
+      <tr><th>Workload</th><th>Tool</th><th>Why</th></tr>
+      <tr><td>High-concurrency network I/O</td><td><code>asyncio</code> + <code>httpx</code> / <code>aiohttp</code></td><td>Single-thread cooperative loop, tiny memory per task</td></tr>
+      <tr><td>Blocking I/O without an async driver</td><td><code>ThreadPoolExecutor</code> / <code>asyncio.to_thread</code></td><td>Blocking OS calls release the GIL</td></tr>
+      <tr><td>Pure-Python CPU-bound work</td><td><code>ProcessPoolExecutor</code> (or 3.13t)</td><td>Escapes the GIL across cores; batch with <code>chunksize</code></td></tr>
+      <tr><td>Large numeric / columnar arrays</td><td>NumPy / Polars / Rust (PyO3)</td><td>Vectorized native loops release the GIL</td></tr>
+    </table></div>
+    <h3>3. Production checklist</h3>
+    <ul class="list">
+      <li><strong>Memory:</strong> snapshot with <code>tracemalloc</code>, bound caches (<code>maxsize</code>), use <code>__slots__</code> for millions of records, break cycles with <code>weakref</code>.</li>
+      <li><strong>Resources:</strong> always use <code>with</code> / <code>async with</code>; put cleanup in <code>finally</code> inside <code>@contextmanager</code>.</li>
+      <li><strong>Resilience:</strong> timeouts on every network call, bounded queues, retry only idempotent calls with exponential backoff and full jitter.</li>
+      <li><strong>Delivery:</strong> handle <code>SIGTERM</code> to flip readiness and drain in-flight requests; use exec-form <code>CMD</code> and multi-stage Docker builds.</li>
+    </ul>
+  </div>
+</div>
+<noscript><div style="padding:30px;font-family:sans-serif">Python to Scale needs JavaScript enabled to run its simulations.</div></noscript>
+
+<script>
+"use strict";
+/* ================================================================
+   SITE CONFIG — edit these values before publishing
+   ================================================================ */
+const SITE={
+  author:"Your Name",
+  role:"Python / Backend Engineer",
+  github:"https://github.com/bytesofashu/AdvancedPython",
+  linkedin:"",          // e.g. "https://www.linkedin.com/in/your-profile"
+  website:"",           // optional personal site
+  version:"1.0.0",
+  year:2026
+};
+
+/* ============ helpers ============ */
+const $id=id=>document.getElementById(id);
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+function spark(c,d,o){
+  o=o||{};const x=c.getContext("2d"),w=c.width,h=c.height;
+  x.clearRect(0,0,w,h);if(d.length<2)return;
+  const max=o.max||Math.max.apply(null,d.concat([1]));
+  const col=o.color||"#2563eb";
+  x.beginPath();
+  d.forEach((v,i)=>{const px=i/(d.length-1)*w,py=h-4-(v/max)*(h-8);i?x.lineTo(px,py):x.moveTo(px,py)});
+  x.strokeStyle=col;x.lineWidth=2;x.stroke();
+  x.lineTo(w,h);x.lineTo(0,h);x.closePath();x.fillStyle=col+"22";x.fill();
+}
+function makeCtx(){
+  const ids=[];
+  return{
+    every(f,ms){const i=setInterval(f,ms);ids.push(i);return i},
+    after(f,ms){const i=setTimeout(f,ms);ids.push(i);return i},
+    stop(i){clearInterval(i);clearTimeout(i)},
+    dispose(){ids.forEach(i=>{clearInterval(i);clearTimeout(i)});ids.length=0}
+  };
+}
+function copyText(text,btn){
+  const done=ok=>{if(btn){const old=btn.textContent;btn.textContent=ok?"Copied ✓":"Select to copy";setTimeout(()=>btn.textContent=old,1400)}};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false));return}
+  const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  document.body.removeChild(ta);done(ok);
+}
+let toastTimer=null;
+function toast(msg){const t=$id("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
+
+/* ============ 16 CHAPTERS ACROSS 6 TRACKS ============ */
+const CHAPTERS=[
+{
+  id:1,slug:"memory-model",track:"Track 1 · Internals & Data Model",title:"Python Internals & Memory Model",
+  subtitle:"Why names are references, how CPython tracks lifetimes, and why services leak memory even with garbage collection.",
+  story:"A fintech payment gateway restarted every four hours with Out-Of-Memory alerts. The team called `del payload` at the end of every request, so they were baffled. A global audit hook was appending every transaction dictionary to a list for debugging. Because the list held a strong reference, the reference count never hit zero, and RAM climbed until the container died.",
+  analogy:"A Python object is a helium balloon and variable names are strings tied to it. Cutting one string (`del payload`) does not release the balloon if another string (a global list) is still tied on.",
+  scene:["🎈","🧵","🗄️"],
+  beats:["The object is the balloon floating in memory.","Every name, list slot or cache entry is another string tied to it.","Only when the LAST string is cut does the balloon float away and memory is freed."],
+  terms:[
+    ["Reference Count","Counter inside every CPython object tracking how many names or containers point to it."],
+    ["Strong Reference","A normal variable or container entry that keeps an object alive."],
+    ["tracemalloc","Built-in profiler that snapshots where Python allocations occurred."],
+    ["__slots__","Skips the per-instance `__dict__` to save RAM on millions of objects."]
+  ],
+  core:"A Python name is a reference to an object, not a box containing it. Containers own references, and an object's lifetime depends on all strong references, not on the variable name that first created it.",
+  trace:[
+    ["Bind name","payload → dict","A local name now holds a strong reference."],
+    ["Add container ref","cache → dict","Appending to a list adds another strong reference."],
+    ["Remove local name","del payload","The list still owns the object, so it stays alive."],
+    ["Remove final ref","refcount == 0","CPython immediately deallocates ordinary acyclic objects."]
+  ],
+  production:"For long-running APIs, inspect caches, registries, callbacks, closures and task queues when memory grows. Use `tracemalloc` snapshots to locate Python allocation sites and compare with process RSS, because native allocations may not appear in tracemalloc.",
+  useWhen:["Need predictable low RAM on millions of small records (`__slots__`)","Debugging steady RSS growth over hours (`tracemalloc`)","Observing objects without keeping them alive (`weakref`)"],
+  avoidWhen:["Using `__slots__` on classes that need dynamic attributes","Calling `gc.collect()` in hot loops as a band-aid for leaks","Using `weakref` when you actually need ownership"],
+  exampleTitle:"Measure allocations with tracemalloc",
+  code:`import tracemalloc
+
+tracemalloc.start()
+before = tracemalloc.take_snapshot()
+
+records = [{"id": i, "payload": "x" * 1000} for i in range(5_000)]
+
+after = tracemalloc.take_snapshot()
+for stat in after.compare_to(before, "lineno")[:3]:
+    print(stat)`,
+  output:"Lists the top source lines responsible for net allocation growth. Exact byte counts vary by Python build.",
+  gotchas:["`del` removes a name or container entry; it does not free an object if other references remain.","`gc.collect()` is a diagnostic tool, not a fix for unintended retention.","`__slots__` cuts per-instance overhead but restricts dynamic attributes.","Use `weakref` only when non-owning observation is intended."],
+  broken:{code:`AUDIT = []                      # module-level, lives forever
+
+def handle(request):
+    payload = parse(request)
+    AUDIT.append(payload)       # strong ref kept "for debugging"
+    result = process(payload)
+    del payload                 # name gone, object NOT freed
+    return result`,why:"Every request leaves a full payload behind. Refcount never hits zero, so RAM grows linearly until OOM."},
+  fixed:{code:`from collections import deque
+
+AUDIT = deque(maxlen=1000)      # bounded history
+
+def handle(request):
+    payload = parse(request)
+    AUDIT.append({"id": payload["id"], "size": len(request)})
+    return process(payload)     # payload freed on return`,why:"Keep a small bounded summary, not the whole object. The payload is freed as soon as `handle()` returns."},
+  impact:{label:"RAM after 4 hours",b:95,bt:"≈ 7.8 GB → OOM",f:12,ft:"≈ 0.9 GB, flat"},
+  sim:"memory",simTitle:"Balloons & Strings: Reference Counting Live",simDesc:"Step through the lifecycle manually, then run 30 requests with the leaky audit hook versus the fixed version.",
+  quiz:[
+    {q:"You create `data = {'id': 1}`, append it to `cache`, then run `del data`. What happens?",options:["It is freed immediately.","It stays alive because `cache` still holds a strong reference.","Python raises `ReferenceError`."],answer:1,exp:"`del` only removes the name. `cache` still owns a strong reference, so the refcount stays at least 1."},
+    {q:"Which built-in tool shows WHERE in your Python code allocations happened?",options:["`tracemalloc`","`time.sleep`","`__slots__`"],answer:0,exp:"`tracemalloc` snapshots allocations by file and line so you can diff before and after a workload."}
+  ]
+},
+{
+  id:2,slug:"descriptors",track:"Track 1 · Internals & Data Model",title:"The Descriptor Protocol & Metaclasses",
+  subtitle:"How attribute access (`obj.x`) can validate, compute or intercept values cleanly across an entire codebase.",
+  story:"An inventory service was plagued by negative stock quantities sneaking in from three API handlers. Instead of scattering `if qty <= 0` checks everywhere, a staff engineer moved the rule into one reusable descriptor on `Product`. Any invalid assignment anywhere raised `ValueError` immediately at the boundary.",
+  analogy:"A descriptor is a smart receptionist in front of a filing cabinet. Whenever anyone wants to read or overwrite a file, the receptionist checks the rules before touching the drawer.",
+  scene:["🧑‍💼","📋","🗄️"],
+  beats:["Someone writes `item.qty = -5`.","Python finds the receptionist (data descriptor) on the class first.","The receptionist validates, then either files it or rejects it loudly."],
+  terms:[
+    ["Data Descriptor","Defines `__set__` or `__delete__` (plus `__get__`); beats the instance `__dict__`."],
+    ["__set_name__","Hook called at class creation so the descriptor learns its attribute name."],
+    ["MRO","Method Resolution Order: the sequence of classes searched on lookup."],
+    ["Metaclass","A class whose instances are classes; useful for framework registration."]
+  ],
+  core:"Attribute access is an operation governed by Python's data model. Descriptors let reusable objects participate in it, which is why properties, methods, ORM fields and validation frameworks share one mechanism.",
+  trace:[
+    ["Evaluate obj.qty","Lookup begins","Python searches type(obj)'s MRO."],
+    ["Find data descriptor","Descriptor wins","Defines __set__/__delete__, beating instance __dict__."],
+    ["Call __get__/__set__","Hook runs","Validates, computes, or transforms the value."],
+    ["Return / Store","Boundary safe","Caller gets a clean result without knowing storage details."]
+  ],
+  production:"Descriptors suit declarative model fields, lazy values and validation. Keep state on the instance (for example `_qty`), never on the descriptor itself, or all instances will share one value.",
+  useWhen:["Reusable validation across many fields and models","Lazy cached properties or computed ORM columns","Class registration via `__init_subclass__`"],
+  avoidWhen:["One-off validation where a simple `@property` suffices","Introducing a custom metaclass when `__init_subclass__` works","Storing per-instance mutable state on the descriptor itself"],
+  exampleTitle:"A reusable validated field",
+  code:`class Positive:
+    def __set_name__(self, owner, name):
+        self.storage_name = "_" + name
+
+    def __get__(self, instance, owner):
+        if instance is None:
+            return self
+        return getattr(instance, self.storage_name)
+
+    def __set__(self, instance, value):
+        if value <= 0:
+            raise ValueError("Value must be positive")
+        setattr(instance, self.storage_name, value)
+
+class Product:
+    quantity = Positive()
+    def __init__(self, quantity):
+        self.quantity = quantity
+
+item = Product(3)
+print("Valid quantity:", item.quantity)
+try:
+    item.quantity = 0
+except ValueError as e:
+    print("Rejected:", e)`,
+  output:"Prints `Valid quantity: 3`, then `Rejected: Value must be positive`.",
+  gotchas:["Descriptors must be defined on the class, not as instance attributes.","A descriptor with only `__get__` is non-data and can be shadowed by `__dict__`.","Prefer descriptors or `__init_subclass__` before reaching for metaclasses."],
+  broken:{code:`def create_item(qty):
+    if qty <= 0: raise ValueError
+def update_item(item, qty):
+    item.qty = qty          # forgot the check!`,why:"The rule is copy-pasted. One forgotten check lets negative stock reach the database."},
+  fixed:{code:`class Item:
+    qty = Positive()        # one rule, enforced everywhere
+    def __init__(self, qty):
+        self.qty = qty`,why:"Validation travels with the attribute. Every code path is covered automatically."},
+  impact:{label:"Places to maintain the rule",b:85,bt:"5+ copies",f:15,ft:"1 descriptor"},
+  sim:"descriptors",simTitle:"Attribute Lookup Ladder",simDesc:"Toggle what exists on the class and instance, then read or write the attribute to watch Python walk the lookup ladder.",
+  quiz:[
+    {q:"When Python evaluates `obj.attr`, which wins?",options:["A plain key in `obj.__dict__`","A data descriptor on `type(obj)`","A non-data descriptor on a base class"],answer:1,exp:"Data descriptors (defining `__set__` or `__delete__`) always beat instance `__dict__` entries."},
+    {q:"What is `__set_name__` for?",options:["Tells a descriptor which attribute name it was assigned to","Renames the class at runtime","Sets the module name"],answer:0,exp:"It is called during class creation so the descriptor learns its attribute name automatically."}
+  ]
+},
+{
+  id:3,slug:"data-structures",track:"Track 1 · Internals & Data Model",title:"Choosing the Right Data Structure",
+  subtitle:"Big-O made tangible: why `x in a_list` melts CPUs, and how sets, dicts, bisect and deque rescue you.",
+  story:"A notification service checked `if user_id in blocked_users` on every message. `blocked_users` was a list of 400,000 IDs. CPU sat at 100% scanning hundreds of thousands of entries per message. Changing one line to a set turned a multi-millisecond scan into a near-constant hash lookup.",
+  analogy:"A list is an unsorted guest list: to find a name you read every line. A sorted list lets you open the middle and halve the search. A set is a wall of numbered lockers: the hash tells you which locker to open.",
+  scene:["📜","📖","🔢"],
+  beats:["List scan: read every line from the top, cost grows linearly with n.","Binary search: open the middle, discard half, repeat, cost grows with log n.","Hash lookup: compute the locker number and jump straight there, O(1) on average."],
+  terms:[
+    ["Big-O","How cost grows as input size n grows, ignoring constants."],
+    ["Hash Table","Array of buckets chosen by `hash(key)`; powers `set` and `dict`."],
+    ["bisect","Binary search over an already-sorted list in O(log n)."],
+    ["deque","Double-ended queue with O(1) append and pop at both ends."]
+  ],
+  core:"Data structure choice beats micro-optimisation. Membership in a list is O(n); in a set or dict it is O(1) on average; in a sorted list with `bisect` it is O(log n). Removing from the front of a list is O(n); `deque.popleft()` is O(1).",
+  trace:[
+    ["Compute hash","hash(key)","Turns the key into an integer bucket index."],
+    ["Probe bucket","table[idx]","Jumps directly to the slot without scanning."],
+    ["Check equality","key == entry","Confirms exact match on hash collision."],
+    ["Return result","O(1) avg","Cost stays flat even at 1,000,000 items."]
+  ],
+  production:"Build lookup sets once, outside hot loops. Keys must be hashable. Use `heapq` for top-K and priority queues, `collections.Counter` for tallies, and `deque(maxlen=N)` for bounded sliding windows.",
+  useWhen:["Repeated membership checks (`set` / `dict`)","FIFO queues or sliding windows (`deque`)","Top-K streams or scheduling (`heapq`)"],
+  avoidWhen:["Converting a list to a set inside a hot loop (O(n) per call)","Using unhashable lists or dicts as keys","Using `bisect` when you also insert frequently"],
+  exampleTitle:"Measure list vs set membership",
+  code:`import timeit
+
+ids = list(range(100_000))
+as_set = set(ids)
+needle = 99_999
+
+t_list = timeit.timeit(lambda: needle in ids, number=50)
+t_set = timeit.timeit(lambda: needle in as_set, number=50)
+print(f"list: {t_list:.4f}s | set: {t_set:.6f}s")`,
+  output:"The set lookup is orders of magnitude faster than scanning the list.",
+  gotchas:["Converting a list to a set on every call is O(n) and defeats the purpose.","Sets and dicts require hashable keys.","`list.pop(0)` shifts every remaining element; use `deque.popleft()`."],
+  broken:{code:`blocked = load_blocked_ids()      # list of 400k ints
+def allowed(user_id):
+    return user_id not in blocked   # scans up to 400k items`,why:"Each call is O(n). At thousands of messages per second, the CPU does nothing but linear scans."},
+  fixed:{code:`blocked = set(load_blocked_ids())   # build once
+def allowed(user_id):
+    return user_id not in blocked   # O(1) hash lookup`,why:"A hash lookup touches one bucket regardless of collection size."},
+  impact:{label:"Latency per check",b:98,bt:"≈ 9 ms",f:2,ft:"≈ 0.1 µs"},
+  sim:"bigo",simTitle:"The Big-O Race",simDesc:"Drag n from 10 to 1,000,000 and watch the cost bars on a log scale, then run the 32-cell animated search race.",
+  quiz:[
+    {q:"Average cost of `x in my_set` as the set grows?",options:["O(n)","O(log n)","O(1) on average"],answer:2,exp:"Hashing jumps directly to the bucket, so the average cost does not grow with set size."},
+    {q:"Why is `list.pop(0)` a trap for queues?",options:["It returns the wrong item","It shifts all remaining elements, costing O(n)","It is not allowed in Python 3"],answer:1,exp:"Every remaining element moves one slot left. `deque.popleft()` is O(1)."}
+  ]
+},
+{
+  id:4,slug:"bytecode-specialization",track:"Track 1 · Internals & Data Model",title:"CPython Bytecode & PEP 659 Specialization",
+  subtitle:"Inside the CPython stack machine: disassembling bytecode, `LOAD_FAST` vs `LOAD_GLOBAL`, and adaptive inline caches.",
+  story:"A pricing engine ran a tight loop over 2 million line items. Moving a single global lookup (`TAX_RATE`) into a local variable and keeping operand types consistent (`float` instead of mixing `Decimal` and `float`) cut loop runtime by 38%. Disassembling with `dis` revealed why: CPython 3.11+ specializes hot bytecode instructions via PEP 659 adaptive inline caches.",
+  analogy:"Generic bytecode is like a universal wrench that must measure every bolt before turning it. PEP 659 specialization notices you are turning the same 10mm bolt repeatedly and swaps in a dedicated 10mm socket.",
+  scene:["⚙️","⚡","🏎️"],
+  beats:["Python compiles your function into stack-based bytecode instructions.","Hot loops trigger PEP 659: generic `BINARY_OP` quickens into a type-specific instruction.","If types stay consistent, the fast path skips type dispatch; if types flip, it de-optimizes."],
+  terms:[
+    ["Evaluation Stack","LIFO value stack inside each CPython frame where bytecode pushes and pops operands."],
+    ["LOAD_FAST","Array-index read for local variables, much faster than dict-based `LOAD_GLOBAL`."],
+    ["PEP 659","Adaptive specializing interpreter (Python 3.11+) that quickens hot bytecode in place."],
+    ["dis module","Standard-library disassembler showing the bytecode of any function."]
+  ],
+  core:"CPython executes functions on a stack-based virtual machine. Local variables live in a fast C array (`LOAD_FAST`), whereas globals require dict lookups (`LOAD_GLOBAL`). Since Python 3.11, hot instructions self-specialize (PEP 659) to skip generic type checks.",
+  trace:[
+    ["Push locals","LOAD_FAST price","Reads directly from the frame's local C array."],
+    ["Compute","BINARY_OP *","Generic op checks types on first runs."],
+    ["Quicken (PEP 659)","Specialized op","Hot op specializes into a fast C path."],
+    ["Return","RETURN_VALUE","Pops top of stack and hands result to caller."]
+  ],
+  production:"Use `dis.dis(fn)` to inspect hot functions. Bind frequently accessed globals or attributes to local variables inside tight loops, and keep numeric types uniform so PEP 659 inline caches stay hit.",
+  useWhen:["Diagnosing why a tight Python loop is slow","Binding module globals to locals in hot loops","Keeping uniform types in numeric loops"],
+  avoidWhen:["Micro-optimizing cold startup or I/O-bound code","Writing unreadable code to save one bytecode op","Assuming specialization replaces NumPy or C for huge arrays"],
+  exampleTitle:"Disassemble bytecode with dis",
+  code:`import dis
+
+def add_tax(price: float, rate: float) -> float:
+    return price * (1.0 + rate)
+
+dis.dis(add_tax)
+print("Result:", add_tax(100.0, 0.18))`,
+  output:"Prints the bytecode instructions (`LOAD_FAST`, `LOAD_CONST`, `BINARY_OP`, `RETURN_VALUE`) and `Result: 118.0`. Exact opcodes vary by Python version.",
+  gotchas:["Mixing `int`, `float` and `Decimal` in the same hot loop thrashes PEP 659 caches.","`LOAD_GLOBAL` is slower than `LOAD_FAST` because it probes the globals and builtins dicts.","Bytecode details change between 3.11, 3.12 and 3.13; always inspect with `dis`."],
+  broken:{code:`TAX = 0.18
+def total(prices):
+    s = 0
+    for p in prices:
+        s += p * (1 + TAX)   # LOAD_GLOBAL every iteration
+    return s`,why:"Every iteration resolves `TAX` via a global dict lookup, and mixed int/float types can thrash specialization."},
+  fixed:{code:`TAX = 0.18
+def total(prices):
+    mult = 1.0 + TAX         # hoisted to a local
+    s = 0.0
+    for p in prices:
+        s += p * mult        # specialized float ops
+    return s`,why:"Hoisting to a local float enables `LOAD_FAST` and keeps float specialization hot."},
+  impact:{label:"Tight-loop overhead",b:85,bt:"Generic + global",f:35,ft:"Specialized fast path"},
+  sim:"bytecode",simTitle:"CPython Stack Machine & PEP 659 Visualizer",simDesc:"Step through add_tax(100.0, 0.18) instruction by instruction. Toggle PEP 659 to see generic BINARY_OP quicken into specialized instructions.",
+  quiz:[
+    {q:"Why is `LOAD_FAST` faster than `LOAD_GLOBAL`?",options:["It runs on the GPU","Locals are stored in a fixed-index C array instead of a dictionary","It skips the GIL"],answer:1,exp:"CPython stores function locals in a C array indexed by slot, avoiding hash table lookups."},
+    {q:"What does PEP 659 do?",options:["Compiles Python to JavaScript","Replaces hot generic bytecode with type-specialized instructions","Removes reference counting"],answer:1,exp:"Hot instructions quicken in place (for example `BINARY_OP_MULTIPLY_FLOAT`) when operand types stay consistent."}
+  ]
+},
+{
+  id:5,slug:"generators",track:"Track 2 · Streaming & Concurrency",title:"Generators, Coroutines & Yield From",
+  subtitle:"Processing gigabyte-scale logs with constant memory using resumable execution frames.",
+  story:"An overnight analytics job crashed whenever the daily log exceeded 6 GB. The script called `open('app.log').readlines()`, pulling every line into memory at once. Rewritten as three small chained generators, the 6 GB spike became a flat stream that finished in seconds.",
+  analogy:"A function returning a list is a waiter dumping a week of groceries on your table at once. A generator is a conveyor belt that hands you one item only when you ask for the next.",
+  scene:["🥫","🏭","🧺"],
+  beats:["Create the generator: the belt is installed but not running (GEN_CREATED).","Call `next()`: one item moves to you, then the belt pauses (GEN_SUSPENDED).","The belt remembers exactly where it stopped, so the next call resumes there."],
+  terms:[
+    ["Lazy Evaluation","Compute values one at a time on demand rather than building a full list."],
+    ["GEN_SUSPENDED","Paused state of a generator frame waiting at a `yield`."],
+    ["Execution Frame","Frozen snapshot of locals and instruction pointer kept between yields."],
+    ["contextlib.closing","Ensures an abandoned generator releases external resources."]
+  ],
+  core:"A generator is a resumable execution frame. Calling a generator function creates a generator object; its body starts on first iteration. At each `yield`, execution pauses while locals and position are kept.",
+  trace:[
+    ["Create generator","GEN_CREATED","Function body has not executed yet."],
+    ["Call next()","GEN_RUNNING","Executes until the first yield expression."],
+    ["Reach yield","GEN_SUSPENDED","Returns value and freezes the frame."],
+    ["Resume","Continue frame","Next call resumes right after yield."]
+  ],
+  production:"Use generators for large files, database cursors and streaming transformations. Be explicit about resource ownership: close files reliably even if the consumer stops early.",
+  useWhen:["Streaming multi-GB files or DB cursors","Composable ETL transformation pipelines","Infinite or on-demand sequences"],
+  avoidWhen:["You need random indexing (`items[5]`) or `len()`","You must iterate over the same data several times","Tiny datasets where a plain list is clearer"],
+  exampleTitle:"A composable streaming pipeline",
+  code:`def read_lines(lines):
+    for line in lines:
+        yield line
+
+def non_empty(lines):
+    for line in lines:
+        if line.strip():
+            yield line.strip()
+
+def only_errors(lines):
+    for line in lines:
+        if "ERROR" in line:
+            yield line
+
+sample = ["INFO ok", "", "ERROR db timeout", "INFO retry", "ERROR disk full"]
+for err in only_errors(non_empty(read_lines(sample))):
+    print(err)`,
+  output:"Pulls one line at a time with no intermediate lists, printing only the two ERROR lines.",
+  gotchas:["Generators are single-pass; create a new one to iterate again.","Wrapping a generator in `list()` materializes everything into RAM.","Use `contextlib.closing` if a consumer may abandon a generator holding a file."],
+  broken:{code:`lines = open("app.log").readlines()   # whole file in RAM
+errors = [l for l in lines if "ERROR" in l]
+print(len(errors))`,why:"Memory use equals file size. A 6 GB log needs 6 GB+ of RAM and triggers OOM."},
+  fixed:{code:`def errors(path):
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if "ERROR" in line:
+                yield line
+count = sum(1 for _ in errors("app.log"))`,why:"One line is in memory at a time. File size no longer causes OOM."},
+  impact:{label:"Peak memory (6 GB log)",b:94,bt:"≈ 6+ GB",f:3,ft:"≈ a few MB"},
+  sim:"generators",simTitle:"List vs Generator: The Conveyor Belt",simDesc:"Slide the file size, race an eager list against a lazy generator, or drive next() manually to inspect generator states.",
+  quiz:[
+    {q:"When does the body of a generator function start running?",options:["When the function is called","On the first `next()` or iteration","When the file closes"],answer:1,exp:"Calling it only builds a generator object in GEN_CREATED state. `next()` starts execution."},
+    {q:"What does `yield` do to the frame?",options:["Destroys it","Suspends it, keeping locals and instruction position","Copies it to disk"],answer:1,exp:"The frame is preserved so the next `next()` resumes right after the `yield`."}
+  ]
+},
+{
+  id:6,slug:"asyncio",track:"Track 2 · Streaming & Concurrency",title:"Asyncio & The Event Loop Under the Hood",
+  subtitle:"Cooperative multitasking for high-concurrency I/O, and why a single blocking call can freeze an entire service.",
+  story:"A microservice moved to FastAPI to serve thousands of concurrent users, yet latency jumped to 30 seconds under load. One developer had called the synchronous `requests.get()` inside an `async def` route. While waiting for one remote server, the single-threaded event loop was frozen for everyone.",
+  analogy:"The event loop is one skilled barista. While one espresso brews (`await`), the barista serves the next customer. If the barista stares at the machine until it finishes (`time.sleep`, `requests.get`), the whole queue stops.",
+  scene:["🧑‍🍳","☕","🧍"],
+  beats:["Barista starts order A, then awaits the machine and moves on.","Orders B and C get started while A is brewing.","A blocking call is the barista staring at one machine: nobody else moves."],
+  terms:[
+    ["Event Loop","Single-threaded scheduler running ready coroutines and watching I/O."],
+    ["await","Cooperative pause point yielding control back to the loop."],
+    ["Semaphore","Caps how many tasks may enter a section at once."],
+    ["asyncio.to_thread","Offloads blocking synchronous work to a worker thread."]
+  ],
+  core:"An event loop runs ready tasks until they finish or suspend at an `await`. While one task waits on non-blocking I/O, another can run. Async is cooperative: a task that never yields monopolises the loop.",
+  trace:[
+    ["Task A starts","Runs Python","Event loop gives a ready coroutine CPU time."],
+    ["Task A awaits I/O","Suspends","Loop registers socket readiness without blocking."],
+    ["Task B runs","Overlaps wait","Another ready task progresses while A waits."],
+    ["I/O ready","Task A resumes","Loop schedules A as soon as bytes arrive."]
+  ],
+  production:"Use one shared async HTTP client per app lifespan, set timeouts, and bound concurrency with `asyncio.Semaphore`. Offload unavoidable blocking calls with `asyncio.to_thread()`.",
+  useWhen:["Hundreds or thousands of concurrent network or DB calls","WebSockets, streaming APIs, fan-out aggregators","Structured concurrency with `asyncio.TaskGroup`"],
+  avoidWhen:["Pure CPU-bound loops (they block the event loop)","Calling synchronous `requests` or `time.sleep` inside `async def`","Simple sequential scripts where sync code is clearer"],
+  exampleTitle:"Bounded async tasks with Semaphore",
+  code:`import asyncio
+
+LIMIT = asyncio.Semaphore(2)
+
+async def fetch(item_id: int) -> str:
+    async with LIMIT:
+        await asyncio.sleep(0.05)
+        return f"item-{item_id} ok"
+
+async def main():
+    async with asyncio.TaskGroup() as tg:
+        tasks = [tg.create_task(fetch(i)) for i in range(5)]
+    print([t.result() for t in tasks])
+
+asyncio.run(main())`,
+  output:"At most 2 tasks run inside the semaphore at once; `TaskGroup` waits for all of them. In the browser the runner awaits `main()` directly, because the page already has an event loop.",
+  gotchas:["`async def` does not make blocking code non-blocking.","`asyncio.sleep()` yields; `time.sleep()` blocks the loop thread.","Always set timeouts on external calls."],
+  broken:{code:`@app.get("/price")
+async def price():
+    r = requests.get(URL)      # blocks the whole loop
+    time.sleep(0.2)            # blocks it again
+    return r.json()`,why:"While this handler waits, no other request on the worker makes progress."},
+  fixed:{code:`@app.get("/price")
+async def price():
+    r = await client.get(URL, timeout=5.0)
+    await asyncio.sleep(0.2)
+    return r.json()`,why:"Waiting yields to the event loop, so other requests run in the gaps."},
+  impact:{label:"p99 latency under load",b:96,bt:"≈ 30 s",f:6,ft:"≈ 250 ms"},
+  sim:"eventloop",simTitle:"Event Loop Gantt: Blocking vs Await",simDesc:"Same tasks, same waits. Compare how blocking freezes the loop versus how await overlaps I/O waits.",
+  quiz:[
+    {q:"What happens if you call `time.sleep(5)` inside an `async def`?",options:["Only that coroutine pauses","The whole event-loop thread blocks for 5 seconds","Python converts it to `asyncio.sleep`"],answer:1,exp:"`time.sleep` never yields to the loop, so every other task on that thread stalls."},
+    {q:"How do you run unavoidable blocking I/O from async code?",options:["`asyncio.to_thread()`","Wrap it in `async def`","Call it twice"],answer:0,exp:"`to_thread` runs the blocking function on a worker thread so the event loop stays responsive."}
+  ]
+},
+{
+  id:7,slug:"gil-parallelism",track:"Track 2 · Streaming & Concurrency",title:"Concurrency, Parallelism, The GIL & Python 3.13t",
+  subtitle:"Choosing between threads, processes and PEP 703 free-threaded Python 3.13t based on the actual bottleneck.",
+  story:"A data engineering team spun up 16 threads to hash data across 16 cores and the job ran slightly slower than one thread. Pure Python bytecode under a GIL-enabled interpreter meant all 16 threads fought over one lock. Moving to `ProcessPoolExecutor`, or testing the PEP 703 free-threaded build, unlocked real multi-core execution.",
+  analogy:"The GIL is a single talking stick in a meeting room. Sixteen people help if most are waiting on emails (I/O). If everyone needs to talk non-stop (CPU), they waste time passing the stick around.",
+  scene:["🎤","🧑‍🤝‍🧑","🏢"],
+  beats:["Threads share one interpreter and one talking stick (the GIL).","CPU-bound threads queue for the stick; only one speaks at a time.","Processes, or free-threaded 3.13t, let every core speak at once."],
+  terms:[
+    ["GIL","Global Interpreter Lock: one thread runs Python bytecode at a time in standard CPython."],
+    ["PEP 703 (3.13t)","Optional free-threaded CPython build with the GIL disabled."],
+    ["CPU-bound","Work limited by processor calculations such as math or parsing."],
+    ["IPC Overhead","Cost of pickling and transferring data between worker processes."]
+  ],
+  core:"Concurrency means tasks make progress over overlapping time; parallelism means simultaneous execution. Standard CPython threads serialize CPU-bound bytecode via the GIL, whereas processes and the experimental 3.13t free-threaded build run across cores.",
+  trace:[
+    ["Thread A holds GIL","Bytecode runs","Executes Python instructions on core 1."],
+    ["Thread B ready","Waits on GIL","Cannot run Python bytecode at the same time."],
+    ["GIL switches","Contention cost","Switching adds overhead on CPU-bound loops."],
+    ["Processes / 3.13t","True parallel","Multiple cores execute at once."]
+  ],
+  production:"Pick by bottleneck: threads for blocking I/O, asyncio for massive I/O, processes (with `chunksize`) for CPU-bound Python. Benchmark IPC overhead before using `ProcessPoolExecutor`.",
+  useWhen:["`ProcessPoolExecutor` for heavy pure-Python CPU work","`ThreadPoolExecutor` for blocking I/O or GIL-releasing C extensions","Testing 3.13t when your extensions support free-threading"],
+  avoidWhen:["Using threads for pure-Python CPU loops on standard CPython","Using processes for tiny tasks where pickling dominates","Forgetting `if __name__ == '__main__'` with multiprocessing"],
+  exampleTitle:"Time a CPU-bound workload",
+  code:`from time import perf_counter
+
+def work(n: int) -> int:
+    return sum(i * i for i in range(n))
+
+t0 = perf_counter()
+res = [work(50_000) for _ in range(4)]
+print(f"Serial: {perf_counter() - t0:.4f}s | sum={res[0]}")`,
+  output:"Prints the serial timing. On desktop CPython, `ProcessPoolExecutor` beats `ThreadPoolExecutor` for large CPU-bound n; the browser sandbox is single-threaded, so only the serial version runs here.",
+  gotchas:["Threads still help when I/O or C extensions release the GIL.","Process pools pay serialization and IPC costs.","3.13t free-threaded mode is opt-in and needs compatible C extensions."],
+  broken:{code:`with ThreadPoolExecutor(max_workers=16) as pool:
+    results = list(pool.map(hash_chunk, chunks))   # CPU-bound`,why:"Sixteen threads contend on one GIL; contention can make it slower than a single thread."},
+  fixed:{code:`if __name__ == "__main__":
+    with ProcessPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(hash_chunk, chunks, chunksize=64))`,why:"Separate processes have separate GILs and run in parallel across cores."},
+  impact:{label:"Wall-clock time",b:100,bt:"16 s (GIL-bound)",f:26,ft:"≈ 4 s (parallel)"},
+  sim:"gil",simTitle:"Talking Stick Lab: Threads vs Processes vs 3.13t",simDesc:"Switch between CPU-bound and I/O-bound work, adjust workers, and compare standard threads, processes and free-threaded 3.13t. This is a simplified cost model, not a benchmark.",
+  quiz:[
+    {q:"Best fit for pure CPU-bound Python on a standard GIL build?",options:["`ThreadPoolExecutor`","`ProcessPoolExecutor`","A single asyncio loop"],answer:1,exp:"Separate processes escape the shared GIL and use multiple CPU cores."},
+    {q:"Threads still help when work is mostly…",options:["Waiting on I/O","Pure arithmetic loops","Sorting in pure Python"],answer:0,exp:"Blocking I/O releases the GIL so other threads run during the wait."}
+  ]
+},
+{
+  id:8,slug:"closures-ast",track:"Track 3 · Safety, Types & Resources",title:"Decorators, Closures & Abstract Syntax Trees",
+  subtitle:"How lexical scopes survive via closure cells, and how to parse untrusted formulas safely with AST allowlists.",
+  story:"A SaaS billing app let customers type discount formulas like `price * 0.9 + 5` and ran them through `eval()`. In a security audit a researcher injected `__import__('os').system(...)` and achieved remote code execution. Replacing `eval()` with a tiny `ast` allowlist evaluator removed every code-execution path.",
+  analogy:"An AST is the blueprint of a house inspected before anyone builds. Instead of letting a stranger move in and wire things however they like (`eval`), you check every room and wire against an approved list first.",
+  scene:["📝","📐","🔍"],
+  beats:["The formula text is parsed into a blueprint (the tree) without running it.","An inspector walks every node and compares it to the allowlist.","Only if every node passes is the formula evaluated bottom-up."],
+  terms:[
+    ["Closure Cell","Container keeping a captured variable alive after the outer function returns."],
+    ["functools.wraps","Copies `__name__` and `__doc__` onto a decorator's wrapper."],
+    ["AST","Abstract Syntax Tree: parsed structure, never executed automatically."],
+    ["Allowlist","Permit only known-safe node types instead of trying to block bad ones."]
+  ],
+  core:"A closure bundles a function with references to its enclosing scope. An AST represents source syntax as data. Parsing does not execute anything, so you can inspect and reject unsafe nodes before evaluation.",
+  trace:[
+    ["Parse source","ast.parse()","Builds an inert syntax tree; zero code runs."],
+    ["Inspect nodes","Allowlist check","Rejects Call, Attribute, Import immediately."],
+    ["Check limits","Depth & size","Prevents DoS like 9 ** 9 ** 9."],
+    ["Evaluate","Bottom-up walk","Computes result using only approved operators."]
+  ],
+  production:"Always use `@functools.wraps` in decorators. For untrusted formulas, allow exact node types (`type(node) is ...`), reject calls and attributes, and enforce length, depth and numeric limits.",
+  useWhen:["Safe arithmetic or rule evaluation for user formulas","Static analysis, linters or codemods","Preserving metadata in decorators (`@functools.wraps`)"],
+  avoidWhen:["Using `eval(expr, {'__builtins__': None})` as a sandbox","Using a blocklist instead of an allowlist","Allowing unbounded `**` on untrusted input"],
+  exampleTitle:"Safe arithmetic AST evaluator",
+  code:`import ast, operator
+
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
+
+def evaluate(source: str) -> float:
+    root = ast.parse(source, mode="eval").body
+    def visit(node, depth=0):
+        if depth > 20: raise ValueError("Too deep")
+        if type(node) is ast.Constant and type(node.value) in (int, float):
+            return node.value
+        if type(node) is ast.BinOp and type(node.op) in OPS:
+            return OPS[type(node.op)](visit(node.left, depth+1), visit(node.right, depth+1))
+        raise ValueError(f"Blocked: {type(node).__name__}")
+    return visit(root)
+
+print("10 + 5 * 2 =", evaluate("10 + 5 * 2"))
+try:
+    evaluate("__import__('os').system('ls')")
+except ValueError as e:
+    print("Attack rejected ->", e)`,
+  output:"Prints `10 + 5 * 2 = 20`, then shows the injection attempt rejected as a blocked `Call` node.",
+  gotchas:["Never treat `eval(..., {'__builtins__': None})` as safe.","Always cap recursion depth and numeric magnitude.","Decorators without `@functools.wraps` break introspection and docs."],
+  broken:{code:`def discount(formula, price):
+    return eval(formula)   # Remote Code Execution!`,why:"`eval` executes arbitrary Python, giving attackers full control of the server."},
+  fixed:{code:`def discount(formula):
+    return evaluate(formula)   # strict AST allowlist`,why:"Parsing is inert; only explicitly allowlisted arithmetic nodes can ever run."},
+  impact:{label:"Attack surface",b:100,bt:"All of Python",f:6,ft:"+ - * on numbers"},
+  sim:"ast",simTitle:"AST Inspector: Parse, Check, Then Evaluate",simDesc:"Type a formula or load an attack preset. Toggle allowlist permissions and watch bottom-up evaluation.",
+  quiz:[
+    {q:"Does `ast.parse(src, mode='eval')` execute `src`?",options:["Yes, constants run immediately","No, it only builds a syntax tree","Only when there is a call"],answer:1,exp:"`ast.parse` only builds the tree; nothing runs unless you walk it or compile and eval it."},
+    {q:"Why allowlist instead of blocklist?",options:["It is shorter","Unknown or future node types are rejected by default","It runs faster"],answer:1,exp:"A blocklist must foresee every dangerous construct; an allowlist denies everything not approved."}
+  ]
+},
+{
+  id:9,slug:"context-managers",track:"Track 3 · Safety, Types & Resources",title:"Context Managers & Resource Safety",
+  subtitle:"Guarantee cleanup of files, locks, sockets and transactions, even when exceptions strike mid-way.",
+  story:"A nightly batch job opened a file per row and closed it at the end of the loop body. A rare parse error skipped the `close()` line. A few hours later every run died with `OSError: Too many open files`. Rewriting with a `with` block made cleanup unconditional.",
+  analogy:"A context manager is a hotel key card that checks you out automatically, even if you leave in a panic through the fire exit. Manual `close()` is hoping you remember to hand the key back.",
+  scene:["🏨","🪪","🚪"],
+  beats:["`__enter__`: check in and receive the key (open the resource).","The body runs; it may succeed or blow up halfway.","`__exit__` ALWAYS runs: the key is returned either way."],
+  terms:[
+    ["__enter__ / __exit__","Setup and teardown hooks called automatically by the `with` statement."],
+    ["@contextmanager","Turns a generator with try/finally into a context manager."],
+    ["ExitStack","Stack several context managers dynamically and unwind them in reverse."],
+    ["File Descriptor","Finite OS handle for an open file or socket."]
+  ],
+  core:"The `with` statement guarantees `__exit__` runs however the block exits: normal return, break or exception. Cleanup becomes structural instead of optional.",
+  trace:[
+    ["Enter block","__enter__()","Acquires resource (file, lock, transaction)."],
+    ["Run body","User code","Executes logic; may raise an exception."],
+    ["Exit block","__exit__()","Always runs, receiving exception info if any."],
+    ["Release","Clean state","Descriptor or lock is freed; no leaks."]
+  ],
+  production:"Use `with` for files, locks, DB transactions, temp dirs and HTTP clients. Always wrap the `yield` in try/finally inside `@contextmanager`.",
+  useWhen:["Managing files, sockets, locks, DB transactions","Temporary state overrides in tests","Dynamic numbers of resources (`contextlib.ExitStack`)"],
+  avoidWhen:["Forgetting try/finally inside a `@contextmanager` generator","Returning True from `__exit__` unless you mean to suppress errors","Using sync `with` on async resources (use `async with`)"],
+  exampleTitle:"Transaction context manager",
+  code:`from contextlib import contextmanager
+
+@contextmanager
+def transaction(name):
+    print(f"BEGIN {name}")
+    try:
+        yield name
+        print(f"COMMIT {name}")
+    except Exception as e:
+        print(f"ROLLBACK {name}: {e}")
+        raise
+    finally:
+        print(f"CLOSE {name}")
+
+with transaction("order-42"):
+    print("  inserting row...")
+
+try:
+    with transaction("order-43"):
+        raise ValueError("bad row")
+except ValueError:
+    pass`,
+  output:"The first block commits; the second rolls back. Both print CLOSE, because cleanup always runs.",
+  gotchas:["Without try/finally in `@contextmanager`, cleanup is skipped on exception.","Returning True from `__exit__` swallows exceptions silently.","Use `async with` for async resources."],
+  broken:{code:`for r in rows:
+    f = open(r.path)
+    data = parse(f.read())   # may raise!
+    f.close()                # skipped on error`,why:"Every exception leaks a file descriptor until the OS refuses to open any more."},
+  fixed:{code:`for r in rows:
+    with open(r.path) as f:  # __exit__ always closes
+        data = parse(f.read())`,why:"Cleanup is guaranteed by the language regardless of exceptions."},
+  impact:{label:"Leaked descriptors per day",b:80,bt:"dozens → crash",f:2,ft:"0 leaks"},
+  sim:"ctx",simTitle:"Hotel Key Card: with vs Manual close()",simDesc:"Toggle manual close() vs a with block, trigger an exception mid-way, and watch the 8-slot OS file descriptor pool.",
+  quiz:[
+    {q:"When does `__exit__` run in a `with` block?",options:["Only on success","Always, including when the body raises","Only on return"],answer:1,exp:"Unconditional cleanup on normal exit, return, break or exception is the core guarantee."},
+    {q:"What does returning True from `__exit__` do?",options:["Retries the block","Suppresses the active exception","Closes the resource twice"],answer:1,exp:"A truthy return swallows the exception, so only do it deliberately."}
+  ]
+},
+{
+  id:10,slug:"typing-protocols",track:"Track 3 · Safety, Types & Resources",title:"Static Typing, Protocols, Generics & Boundaries",
+  subtitle:"Structural subtyping with `typing.Protocol`, why `list[Dog]` is not `list[Animal]`, and validating untrusted runtime data.",
+  story:"A plugin system forced every partner library to inherit from a rigid `BaseStorage` class, causing circular imports and brittle upgrades. Switching to `typing.Protocol` let any class with a matching `.save()` method type-check without inheritance. Changing a signature from `list[Animal]` to `Sequence[Animal]` also fixed a variance bug that had allowed a list of Dogs to receive a Cat.",
+  analogy:"Nominal inheritance is a club that only admits people with a specific family name. A Protocol is an audition: if you can play the required song (methods), you're in, no family tree needed.",
+  scene:["🎭","📜","🛡️"],
+  beats:["A Protocol checks shape (methods and signatures), not base classes.","Mutable containers (`list[T]`) are invariant to prevent inserting the wrong subtype.","Read-only interfaces (`Sequence[T]`) are covariant, so `list[Dog]` is a valid `Sequence[Animal]`."],
+  terms:[
+    ["typing.Protocol","Structural subtyping (static duck typing) without inheritance."],
+    ["Invariant","`list[Dog]` is NOT a subtype of `list[Animal]`, because mutation could insert a Cat."],
+    ["Covariant","`Sequence[Dog]` IS a subtype of `Sequence[Animal]`, because it is read-only."],
+    ["Boundary Validation","Type hints aren't enforced at runtime; validate external JSON with a validator."]
+  ],
+  core:"Python type hints are not enforced at runtime by default. Protocols give you decoupled, testable interfaces via structural subtyping. Understanding variance (invariant mutable vs covariant read-only) prevents type-checker fights and mutation bugs.",
+  trace:[
+    ["Define Protocol","class SupportsRead","Declares required method signatures only."],
+    ["Check candidate","Static analyzer","Verifies methods match; no inheritance needed."],
+    ["Check variance","Sequence vs list","Protects mutable containers from bad inserts."],
+    ["Runtime boundary","Validate JSON","Converts untrusted dicts into typed models."]
+  ],
+  production:"Accept abstract or read-only types in parameters (`Sequence[T]`, `Mapping[K, V]`, a `Protocol`) and return concrete types. Validate untrusted payloads at the API edge.",
+  useWhen:["Decoupling services and test fakes with `Protocol`","Accepting `Sequence` / `Mapping` in function parameters","Validating API or config payloads at boundaries"],
+  avoidWhen:["Assuming type hints validate JSON at runtime","Over-using `TypeVar` and generics where simple types work","Typing a parameter `list[Base]` when you only read items"],
+  exampleTitle:"Structural subtyping with Protocol",
+  code:`from typing import Protocol, Sequence
+
+class Summarizable(Protocol):
+    def summary(self) -> str: ...
+
+class Order:
+    def summary(self) -> str:
+        return "Order #42 ($99)"
+
+def print_all(items: Sequence[Summarizable]) -> None:
+    for item in items:
+        print(item.summary())
+
+print_all([Order()])  # matches structurally, no inheritance`,
+  output:"Prints `Order #42 ($99)`. `Order` never inherits from `Summarizable` yet satisfies the Protocol.",
+  gotchas:["Annotations do not enforce types at runtime unless you add a validator.","`list[Dog]` cannot be passed as `list[Animal]` (invariant); use `Sequence[Animal]`.","Keep Protocols small (1–2 methods) so they compose well."],
+  broken:{code:`def feed_all(animals: list[Animal]) -> None:
+    animals.append(Cat())   # mutates caller's list[Dog]!`,why:"If `list[Dog]` were accepted as `list[Animal]`, appending a Cat would corrupt the list of Dogs."},
+  fixed:{code:`def feed_all(animals: Sequence[Animal]) -> None:
+    for a in animals:       # read-only: safe for list[Dog]
+        a.feed()`,why:"`Sequence` is covariant and read-only, so `list[Dog]` passes cleanly and safely."},
+  impact:{label:"Coupling & type safety",b:80,bt:"Rigid ABCs + bugs",f:14,ft:"Decoupled Protocols"},
+  sim:"typing",simTitle:"Protocol Matcher & Variance Tester",simDesc:"Pick a Protocol, toggle methods on a candidate class to see live structural matching, and test list vs Sequence variance.",
+  quiz:[
+    {q:"Why does a type checker reject passing `list[Dog]` to a parameter typed `list[Animal]`?",options:["Python doesn't support lists of subclasses","`list` is mutable (invariant): the function could append a Cat","Dog is not hashable"],answer:1,exp:"Mutable containers are invariant to prevent inserting an incompatible subtype."},
+    {q:"Do Python type hints raise `TypeError` at runtime when bad JSON arrives?",options:["Yes, always","No; hints are not enforced at runtime unless a validator checks them","Only in Python 3.13"],answer:1,exp:"Python does not enforce annotations at runtime; validate untrusted input at boundaries."}
+  ]
+},
+{
+  id:11,slug:"zero-copy",track:"Track 4 · High-Performance Systems",title:"High-Performance Python & Zero-Copy Patterns",
+  subtitle:"Cut allocation overhead on binary protocols using `memoryview` and `struct.unpack_from()`.",
+  story:"An IoT telemetry collector handling 50,000 packets per second spent more CPU copying byte slices (`packet[6:]`) than decoding sensor readings. Switching to `memoryview` and `struct.unpack_from()` removed redundant slices and noticeably lowered garbage-collection pressure.",
+  analogy:"Slicing bytes is photocopying a book chapter every time you want to read one paragraph. A `memoryview` is a transparent bookmark window laid over the original page.",
+  scene:["📖","🖨️","🔖"],
+  beats:["Slicing bytes photocopies the pages you ask for into new heap objects.","`memoryview` lays a lightweight window over the original buffer, no copy.","`unpack_from` reads binary numbers straight through the window at an offset."],
+  terms:[
+    ["Buffer Protocol","CPython interface letting objects share raw memory."],
+    ["memoryview","A lightweight window exposing an existing buffer without copying."],
+    ["unpack_from","`struct` method reading binary fields at an offset in a buffer."],
+    ["Network Byte Order","Big-endian ordering, selected with `!` in struct formats."]
+  ],
+  core:"Zero-copy techniques reduce data movement by operating on an existing buffer instead of repeatedly allocating temporary byte strings. A `memoryview` exposes a buffer; converting it with `bytes()` copies at that final step.",
+  trace:[
+    ["Receive bytes","1 backing buffer","Input packet sits in a single buffer."],
+    ["Create memoryview","Window metadata","Refers to original bytes; 0 bytes copied."],
+    ["Read at offset","unpack_from()","Decodes header fields directly in place."],
+    ["Slice body","view[6:]","Zero-copy sub-window over payload."]
+  ],
+  production:"Define an explicit wire format with network byte order (`!`), validate packet length, pre-compile `struct.Struct`, and parse with `unpack_from()`.",
+  useWhen:["High-throughput binary protocols and telemetry","Parsing large files or images without duplicating buffers","Sharing buffers with C or NumPy extensions"],
+  avoidWhen:["Tiny infrequent payloads where slicing is simpler","Forgetting that `bytes(view)` copies data","Resizing a `bytearray` while a `memoryview` holds it"],
+  exampleTitle:"Parse a packet without slicing bytes",
+  code:`import struct
+
+HEADER = struct.Struct("!I H")
+packet = struct.pack("!I H", 42, 3) + b"payload"
+
+def parse_header(data: bytes):
+    if len(data) < HEADER.size:
+        raise ValueError("Packet too short")
+    view = memoryview(data)
+    seq, kind = HEADER.unpack_from(view, 0)
+    body = view[HEADER.size:]
+    return seq, kind, body
+
+seq, kind, body = parse_header(packet)
+print(f"seq={seq}, kind={kind}, body={bytes(body)}")`,
+  output:"Prints `seq=42, kind=3, body=b'payload'`. The header is decoded in place without slicing.",
+  gotchas:["A view slice is cheap, but `bytes(view)` copies data.","A `memoryview` keeps its exporter alive and blocks `bytearray` resizing.","Always specify explicit byte order (`!` for big-endian)."],
+  broken:{code:`def parse(packet):
+    seq  = int.from_bytes(packet[:4], "big")   # copy
+    kind = int.from_bytes(packet[4:6], "big")  # copy
+    body = packet[6:]                          # copy!
+    return seq, kind, body`,why:"Every packet allocates three new bytes objects, thrashing the allocator and GC."},
+  fixed:{code:`HEADER = struct.Struct("!I H")
+def parse(packet):
+    seq, kind = HEADER.unpack_from(packet, 0)  # no slice
+    body = memoryview(packet)[HEADER.size:]    # window
+    return seq, kind, body`,why:"Fields decode in place and the body is a zero-copy window over the original buffer."},
+  impact:{label:"Bytes copied per packet",b:100,bt:"≈ whole packet",f:4,ft:"≈ 0 until bytes()"},
+  sim:"zerocopy",simTitle:"Slice vs Window: Watch the Bytes Move",simDesc:"Parse a 32-byte packet with bytes slicing vs memoryview, then scale packet size and rate to see MB/s saved.",
+  quiz:[
+    {q:"Which struct prefix enforces big-endian network byte order?",options:["`@`","`!`","`=`"],answer:1,exp:"`!` specifies network (big-endian) byte order with standard sizes and no padding."},
+    {q:"When does a memoryview slice copy data?",options:["Never, even with `bytes()`","When you convert it with `bytes(view)`","Every time you slice"],answer:1,exp:"Slicing a memoryview is zero-copy; materializing `bytes(view)` allocates and copies."}
+  ]
+},
+{
+  id:12,slug:"profiling-caching",track:"Track 4 · High-Performance Systems",title:"Profiling, Benchmarking & Bounded Caching",
+  subtitle:"Find real bottlenecks with `cProfile` and apply `lru_cache` safely in long-running services.",
+  story:"An engineer spent two days hand-optimising a sorting helper and saw zero change in API latency. Five minutes of `cProfile` showed 82% of time went to repeatedly normalising the same country and currency codes. A bounded `@lru_cache(maxsize=512)` cut latency sharply while memory stayed capped.",
+  analogy:"Caching is a reference sheet taped to your monitor instead of walking to the archive each time. Just keep the wall space bounded so it cannot bury your desk.",
+  scene:["🔬","📌","🗄️"],
+  beats:["Profile first: measure where time truly goes.","Pin hot, reused answers on the wall (the cache).","When the wall is full, take down the least recently used note."],
+  terms:[
+    ["cProfile","Deterministic profiler measuring call counts and cumulative time."],
+    ["LRU Cache","Evicts the least recently used entry when `maxsize` is reached."],
+    ["cache_info()","Reports hits, misses, maxsize and current size."],
+    ["High Cardinality","Huge numbers of unique keys: low hit rate and memory bloat."]
+  ],
+  core:"Optimisation starts with measurement. Profilers reveal where time is spent; `cache_info()` reveals whether reuse actually happens. Always bound caches on long-running servers.",
+  trace:[
+    ["Capture baseline","Measure workload","Record latency and memory before edits."],
+    ["Profile","cProfile / pstats","Locate the true hot call paths."],
+    ["Bound cache","maxsize=512","Cap RAM and evict cold keys."],
+    ["Verify","cache_info()","Confirm a high hit rate and lower latency."]
+  ],
+  production:"Use bounded caches, expose `cache_info()` metrics, and benchmark cold vs warm paths. Never use `maxsize=None` on arbitrary user input.",
+  useWhen:["Repeated pure computations on low-cardinality keys","Isolating hot paths with `cProfile` before rewriting","Monitoring cache effectiveness via `cache_info()`"],
+  avoidWhen:["`maxsize=None` on high-cardinality user queries","Caching functions with side effects or mutable results","Optimizing without profiling first"],
+  exampleTitle:"Profile and inspect an LRU cache",
+  code:`from functools import lru_cache
+import cProfile, pstats
+
+@lru_cache(maxsize=512)
+def normalize(code: str) -> str:
+    return code.strip().upper()
+
+def workload():
+    values = [" ab-12 ", "xy-99", " ab-12 "] * 2_000
+    return [normalize(v) for v in values]
+
+p = cProfile.Profile()
+p.enable(); workload(); p.disable()
+pstats.Stats(p).sort_stats("cumtime").print_stats(5)
+print(normalize.cache_info())`,
+  output:"Prints the top cumulative-time functions and `CacheInfo(hits=5998, misses=2, maxsize=512, currsize=2)`.",
+  gotchas:["`maxsize=None` grows forever on unbounded keys.","Caching methods with `@lru_cache` keeps `self` alive.","Microbenchmarks can mislead if inputs don't match production."],
+  broken:{code:`@lru_cache(maxsize=None)
+def search(query):             # arbitrary user text
+    return expensive_search(query)`,why:"Every unique query stays in RAM forever with a near-zero hit rate."},
+  fixed:{code:`@lru_cache(maxsize=512)
+def normalize(code):           # small, finite, hot domain
+    return code.strip().upper()`,why:"Cache only hot, low-cardinality work and cap memory strictly."},
+  impact:{label:"Memory growth over a week",b:90,bt:"unbounded",f:10,ft:"capped (512)"},
+  sim:"lru",simTitle:"LRU Cache Playground",simDesc:"Adjust capacity, pick a traffic pattern and fire requests. Try unique keys with an unbounded cache to see the memory trap.",
+  quiz:[
+    {q:"Why is `@lru_cache(maxsize=None)` risky on arbitrary user input?",options:["It disables hits","It never evicts, so memory grows without bound","It raises after 100 calls"],answer:1,exp:"Every unique argument tuple is stored until restart or `cache_clear()`."},
+    {q:"What should you do before optimising?",options:["Rewrite in C","Profile a representative workload","Add caches everywhere"],answer:1,exp:"Measure first so you optimize the actual bottleneck."}
+  ]
+},
+{
+  id:13,slug:"ffi-native-boundaries",track:"Track 4 · High-Performance Systems",title:"C-Extensions, Vectorization & Rust (PyO3) Boundaries",
+  subtitle:"FFI crossing overhead vs batch size, releasing the GIL in native code, and why per-item native calls can be slower than pure Python.",
+  story:"A quant team rewrote a single-number pricing helper in Rust via PyO3 and called it inside a Python for-loop 1,000,000 times, and it ran SLOWER than pure Python. Crossing the Python-to-Rust boundary a million times cost more than the math itself. Passing the whole array in one batched call dropped runtime from 900 ms to 4 ms.",
+  analogy:"Calling a Rust function once per item in a Python loop is like driving a delivery truck to the warehouse for one screw, returning, and repeating a million times. Vectorization loads all million screws onto one truck.",
+  scene:["🚚","📦","⚡"],
+  beats:["Each Python → C/Rust call pays a fixed marshaling toll.","For tiny per-item calls, the toll exceeds the compute savings.","Batching crosses the boundary ONCE and runs tight native loops with the GIL released."],
+  terms:[
+    ["FFI Overhead","Fixed cost of converting Python objects to C/Rust types across the boundary."],
+    ["Vectorization","Operating on whole contiguous arrays in C, Rust or NumPy in a single call."],
+    ["PyO3","Rust crate for building fast, safe native Python extensions."],
+    ["GIL Release","Native code can release the GIL (`py.allow_threads()` in PyO3) to run across cores."]
+  ],
+  core:"Native extensions (NumPy, Polars, Cython, Rust/PyO3) are dramatically faster than Python loops, but only when you amortize the boundary cost over batches of data instead of crossing per element.",
+  trace:[
+    ["Cross boundary","1 FFI call","Passes a buffer pointer instead of 1M Python objects."],
+    ["Release GIL","allow_threads()","Frees other Python threads while native code runs."],
+    ["Native SIMD loop","Tight C/Rust","Processes contiguous memory at hardware speed."],
+    ["Return batch","Single result","Crosses back to Python once."]
+  ],
+  production:"Before writing C or Rust, try NumPy or Polars vectorization. When building PyO3 or Cython extensions, design batch APIs and release the GIL during pure native compute.",
+  useWhen:["Heavy numeric or string transforms over large batches","Releasing the GIL for CPU-bound native compute","Replacing hot pure-Python loops proven by `cProfile`"],
+  avoidWhen:["Calling a native function per item inside a Python loop","Rewriting I/O-bound code in Rust (the network is still the bottleneck)","Adding native build complexity for cold code"],
+  exampleTitle:"Python loop vs built-in C-level sum",
+  code:`from time import perf_counter
+
+data = list(range(200_000))
+
+t0 = perf_counter()
+total_loop = 0
+for x in data:
+    total_loop += x
+t1 = perf_counter()
+
+total_c = sum(data)  # one boundary crossing into a C loop
+t2 = perf_counter()
+
+print(f"Python loop: {(t1-t0)*1000:.2f}ms | C sum(): {(t2-t1)*1000:.2f}ms")`,
+  output:"The built-in `sum()` crosses into C once and runs much faster than the Python for-loop.",
+  gotchas:["Per-element native calls can be slower than pure Python due to argument boxing.","Copying large lists into native memory can cancel the speed-up; use the buffer protocol or NumPy.","Always measure end-to-end, including conversion time."],
+  broken:{code:`# 1,000,000 boundary crossings!
+out = [rust_ext.score_one(x) for x in records]`,why:"Crossing Python → Rust a million times pays marshaling overhead on every item."},
+  fixed:{code:`# 1 crossing, GIL released inside Rust
+out = rust_ext.score_batch(records)`,why:"One crossing amortizes the overhead to near zero and unlocks native speed."},
+  impact:{label:"1M items compute time",b:95,bt:"≈ 900 ms (per item)",f:5,ft:"≈ 4 ms (batched)"},
+  sim:"ffi",simTitle:"FFI Boundary Cost Simulator",simDesc:"Slide the element count from 10 to 1,000,000 and compare a pure Python loop, per-item native calls and batched vectorized calls. Simplified cost model.",
+  quiz:[
+    {q:"Why can calling a native function inside a 1M-iteration Python loop be slower than pure Python?",options:["Rust is slower than Python","Per-call marshaling overhead adds up across 1M crossings","Python caches the loop"],answer:1,exp:"Each crossing boxes and unboxes arguments; batching amortizes that cost to a single call."},
+    {q:"What is the ideal API shape for a PyO3 or Cython extension?",options:["One call per scalar item","Batch operations over contiguous buffers","Global mutable variables"],answer:1,exp:"Batch APIs cross the boundary once and let native code run tight, GIL-free loops."}
+  ]
+},
+{
+  id:14,slug:"resilience",track:"Track 5 · Production Reliability",title:"Backpressure, Retries, Timeouts & Circuit Breakers",
+  subtitle:"How services stay alive when dependencies slow down, and how well-meaning retries can finish them off.",
+  story:"A payment provider hiccupped for 30 seconds. Five thousand clients retried every second in lockstep, keeping the provider down long after it recovered. Meanwhile the consumer buffered incoming jobs in an unbounded queue and was OOM-killed. Bounded queues plus exponential backoff with full jitter fixed both.",
+  analogy:"A restaurant seats only as many guests as it has tables (a bounded queue) and asks others to wait outside (backpressure). When it reopens, guests who return at random times (jitter) get seated smoothly instead of stampeding the door.",
+  scene:["🍽️","🚪","⏱️"],
+  beats:["Bounded queue: when full, producers wait instead of blowing up RAM.","Backoff: each failed retry waits longer than the last.","Jitter and a circuit breaker: retries spread out and calls pause during outages."],
+  terms:[
+    ["Backpressure","Slowing or blocking producers when consumers cannot keep up."],
+    ["Exponential Backoff","Retry delays that grow geometrically (1 s, 2 s, 4 s…)."],
+    ["Full Jitter","Randomizing the delay in [0, backoff] to break synchronized waves."],
+    ["Circuit Breaker","Stops calling a failing dependency for a while so it can recover."]
+  ],
+  core:"Systems fail at the edges: slow dependencies, bursts, partial outages. Bounded queues turn overload into controlled waiting. Timeouts cap waits. Backoff with jitter keeps retries from becoming a self-inflicted DDoS.",
+  trace:[
+    ["Call fails","Timeout / 503","An explicit timeout prevents hanging forever."],
+    ["Check breaker","Closed / Open","Trips open if the failure rate spikes."],
+    ["Wait + jitter","random(0, 2^k)","Spreads clients out randomly in time."],
+    ["Backpressure","Queue full","A bounded queue pauses producers cleanly."]
+  ],
+  production:"Set timeouts on every network call. Use bounded `asyncio.Queue(maxsize=N)`. Retry only idempotent operations, with capped attempts and full jitter.",
+  useWhen:["Calling flaky external APIs or databases","Producer/consumer pipelines with bursty traffic","Protecting recovering services from retry storms"],
+  avoidWhen:["Retrying non-idempotent charges without idempotency keys","Using unbounded in-memory queues","Fixed-interval retries without jitter"],
+  exampleTitle:"Exponential backoff with full jitter",
+  code:`import random
+
+def retry_delays(attempts=5, base=0.5, cap=10.0):
+    delays = []
+    for k in range(attempts):
+        upper = min(cap, base * (2 ** k))
+        delays.append(round(random.uniform(0, upper), 3))
+    return delays
+
+print("Client A delays (s):", retry_delays())
+print("Client B delays (s):", retry_delays())`,
+  output:"Prints two different randomized schedules, so clients no longer retry in lockstep.",
+  gotchas:["Retrying non-idempotent calls duplicates side effects.","Unbounded queues turn slowdowns into OOM crashes.","Backoff without jitter still creates synchronized spikes."],
+  broken:{code:`queue = asyncio.Queue()              # unbounded!
+while True:
+    try: return api()
+    except Exception: time.sleep(1)  # fixed retry storm`,why:"The unbounded queue eats RAM, and lockstep retries hammer a recovering service."},
+  fixed:{code:`queue = asyncio.Queue(maxsize=100)
+# timeout + capped exponential backoff + full jitter`,why:"Overload becomes controlled waiting, and retries spread out smoothly."},
+  impact:{label:"Peak load on recovering API",b:100,bt:"retry storm",f:22,ft:"smooth ramp"},
+  sim:"resilience",simTitle:"Queue Backpressure & Retry Storm Labs",simDesc:"Tab 1: tune producer and consumer rates with bounded vs unbounded queues. Tab 2: 200 clients hit an outage; compare retry strategies and a circuit breaker.",
+  quiz:[
+    {q:"What does a bounded `asyncio.Queue(maxsize=N)` give you?",options:["Faster consumers","Natural backpressure: `put()` waits when full","Automatic retries"],answer:1,exp:"Producers slow down instead of memory growing without limit."},
+    {q:"Why add jitter to exponential backoff?",options:["To break synchronized retry waves","To skip timeouts","To make code shorter"],answer:0,exp:"Randomness spreads clients out so they don't all hit the server in the same instant."}
+  ]
+},
+{
+  id:15,slug:"observability",track:"Track 5 · Production Reliability",title:"Observability: Structured Logs, Traces & Testing",
+  subtitle:"See inside a running system: structured JSON logs, contextvars trace IDs, latency waterfalls and regression tests.",
+  story:"Customers complained about 4-second checkouts with zero errors. Plain `print()` logs couldn't be correlated across services. Adding a `contextvars` request ID, JSON logs and a trace waterfall exposed twelve sequential DB queries (N+1). One batched query and a pytest regression test dropped p99 below 300 ms.",
+  analogy:"A trace ID is a parcel tracking number: every depot scans it, showing where the box sat for three days. Structured logs are the scan records; the waterfall is the journey map.",
+  scene:["📦","🏷️","🗺️"],
+  beats:["Stamp every request with a unique trace ID using `contextvars`.","Every service emits structured JSON logs carrying that ID.","The waterfall lines the spans up, so slow hops and N+1 queries stand out."],
+  terms:[
+    ["Structured Log","JSON key/value log line that tools can filter and aggregate."],
+    ["Trace / Span","A trace is one request's journey; spans are timed steps inside it."],
+    ["p99 Latency","The latency 99% of requests beat; exposes tail pain averages hide."],
+    ["contextvars","Per-task context storage that is safe for asyncio, unlike module globals."]
+  ],
+  core:"You cannot fix what you cannot see. Structured logs, request correlation, percentiles and traces turn vague complaints into facts, and tests lock the fix in place.",
+  trace:[
+    ["Request arrives","Set contextvar","Assigns an isolated request_id for this task."],
+    ["Emit JSON log","Structured fields","Machine-parseable timestamp, level, latency."],
+    ["Record spans","DB / Auth / Cache","Builds an end-to-end timing waterfall."],
+    ["Lock with test","pytest fake DB","Asserts query_count == 1 to stop N+1 returning."]
+  ],
+  production:"Log JSON with a `contextvars` request ID, never PII or secrets. Track RED metrics (rate, errors, duration) using p95 and p99. Avoid high-cardinality metric labels such as `user_id`.",
+  useWhen:["Debugging tail latency and N+1 queries","Correlating logs across async tasks and services","Guarding performance fixes with query-count tests"],
+  avoidWhen:["Storing a request ID in a global in async code","Logging passwords, tokens or raw PII","Using unbounded `user_id` as a metric label"],
+  exampleTitle:"Structured JSON logging with contextvars",
+  code:`import contextvars, json, time
+
+request_id = contextvars.ContextVar("request_id", default="-")
+
+def log_json(level: str, msg: str, **extra):
+    record = {"ts": round(time.time(), 2), "level": level, "req_id": request_id.get(), "msg": msg, **extra}
+    print(json.dumps(record))
+
+request_id.set("req-7f3a")
+log_json("INFO", "checkout started", items=3)
+log_json("INFO", "db.batch done", duration_ms=18)`,
+  output:"Emits machine-readable JSON log lines correlated by `req-7f3a`.",
+  gotchas:["Globals leak across concurrent asyncio tasks; use `contextvars`.","Averages hide tail latency; watch p95 and p99.","Never log secrets or full card numbers."],
+  broken:{code:`def checkout(cart):
+    print("checkout start")
+    for item in cart:
+        db.query(item)        # N+1 sequential queries!`,why:"No request ID, no timings, and N+1 queries hidden behind plain `print()`."},
+  fixed:{code:`def checkout(cart):
+    log_json("INFO", "checkout start", items=len(cart))
+    prices = db.query_many(cart)   # 1 batched query`,why:"Structured logs and spans expose the bottleneck; batching removes the N+1."},
+  impact:{label:"Time to find root cause",b:90,bt:"days of guessing",f:10,ft:"minutes"},
+  sim:"trace",simTitle:"Request Waterfall & Live JSON Log Stream",simDesc:"Adjust DB and auth latency, toggle N+1 queries or parallel execution, and watch the waterfall spans and JSON logs stream in.",
+  quiz:[
+    {q:"Why use `contextvars` for a request ID in async code?",options:["They encrypt logs","Each asyncio task gets its own value; globals leak across requests","JSON requires them"],answer:1,exp:"`contextvars` follow the asyncio task context, keeping concurrent requests separate."},
+    {q:"A waterfall shows 12 identical sequential DB spans. What is it?",options:["Cache hit","N+1 query pattern","GIL contention"],answer:1,exp:"Many small sequential queries are the classic N+1 pattern; batch them into one query."}
+  ]
+},
+{
+  id:16,slug:"packaging-deployment",track:"Track 6 · Architecture & Production Delivery",title:"Packaging, Dependency Isolation & Graceful Shutdown",
+  subtitle:"Multi-stage Docker builds, wheel caching, SIGTERM draining vs SIGKILL dropped requests, and health vs readiness probes.",
+  story:"Every deploy, 2% of active checkouts failed with HTTP 502. The Dockerfile used shell form (`CMD uvicorn ...`), so `SIGTERM` went to `/bin/sh` instead of Python, and Kubernetes sent `SIGKILL` 30 seconds later, cutting off in-flight requests. Switching to exec form, flipping the readiness probe on `SIGTERM` and draining active requests gave zero-downtime deploys.",
+  analogy:"SIGKILL is pulling the plug on a checkout register mid-swipe. Graceful SIGTERM draining is flipping the lane sign to 'Closed' (the readiness probe), serving the customers already in line, then turning off the light.",
+  scene:["🚦","🐳","✅"],
+  beats:["SIGTERM arrives: flip readiness to 503 so the load balancer stops sending new traffic.","Keep serving in-flight requests until they finish.","Exit 0 once drained: zero HTTP 502s during the deploy."],
+  terms:[
+    ["SIGTERM vs SIGKILL","SIGTERM asks politely to shut down; SIGKILL terminates immediately with no cleanup."],
+    ["Readiness Probe","Tells the load balancer whether this pod should receive new traffic."],
+    ["Multi-stage Docker","Builds wheels in a compiler stage and copies only runtime artifacts into a slim image."],
+    ["Exec-form CMD","`CMD [\"uvicorn\", ...]` makes Python PID 1, so it actually receives SIGTERM."]
+  ],
+  core:"Production reliability includes how your Python app starts and stops. Multi-stage builds keep images small and fast; proper `SIGTERM` handling plus readiness probes give zero-downtime deployments.",
+  trace:[
+    ["Deploy starts","SIGTERM sent","Orchestrator signals the old pod to stop."],
+    ["Flip readiness","/ready → 503","Load balancer stops routing new requests."],
+    ["Drain in-flight","Finish active","Existing requests complete with HTTP 200."],
+    ["Clean exit","Exit code 0","Close DB pools and terminate cleanly."]
+  ],
+  production:"Use JSON exec-form `CMD` / `ENTRYPOINT`, pin dependencies with lockfiles (`uv` or `pip-tools`), use multi-stage builds, and separate `/healthz` (liveness) from `/readyz` (readiness).",
+  useWhen:["Zero-downtime Kubernetes or ECS deployments","Fast CI builds via cached wheel layers","Closing DB pools and flushing telemetry on exit"],
+  avoidWhen:["Shell-form `CMD`, where `/bin/sh` swallows SIGTERM","Combining liveness and readiness into one probe","Shipping compilers inside production images"],
+  exampleTitle:"Graceful SIGTERM shutdown handler",
+  code:`import signal
+
+shutting_down = False
+
+def handle_sigterm(signum, frame):
+    global shutting_down
+    shutting_down = True
+    print("SIGTERM received -> readiness=503, draining in-flight requests...")
+
+signal.signal(signal.SIGTERM, handle_sigterm)
+print("Server ready. Handler registered for SIGTERM.")
+handle_sigterm(signal.SIGTERM, None)   # simulate the signal
+print("shutting_down =", shutting_down)`,
+  output:"Registers the handler and flips `shutting_down=True`, so readiness checks stop new traffic while in-flight requests finish.",
+  gotchas:["Shell-form `CMD` prevents Python from receiving SIGTERM.","Never fail liveness (`/healthz`) when a downstream DB blips; only fail readiness (`/readyz`).","Give graceful shutdown a slightly shorter timeout than `terminationGracePeriodSeconds`."],
+  broken:{code:`# Shell form: /bin/sh is PID 1 and ignores SIGTERM!
+CMD uvicorn app:app --host 0.0.0.0`,why:"Python never receives SIGTERM, so SIGKILL abruptly kills in-flight requests with HTTP 502."},
+  fixed:{code:`# Exec form: Python is PID 1 and drains on SIGTERM
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--timeout-graceful-shutdown", "25"]`,why:"Python receives SIGTERM, stops accepting new traffic, drains active requests and exits 0."},
+  impact:{label:"Dropped requests per deploy",b:92,bt:"≈ 2% HTTP 502",f:0,ft:"0 dropped"},
+  sim:"deploy",simTitle:"Graceful Shutdown & Docker Layer Lab",simDesc:"Toggle hard stop (SIGKILL) vs graceful drain (SIGTERM + readiness) and trigger a deploy to watch in-flight requests.",
+  quiz:[
+    {q:"Why use exec form `CMD [\"uvicorn\", ...]` in a Dockerfile?",options:["It runs Python faster","So Python runs as PID 1 and receives SIGTERM directly","It installs wheels automatically"],answer:1,exp:"Shell form wraps the process in `/bin/sh`, which often does not forward SIGTERM to Python."},
+    {q:"What should happen first when a pod receives SIGTERM?",options:["Kill all DB connections immediately","Flip readiness so the load balancer stops new traffic, then drain","Crash with exit code 1"],answer:1,exp:"Stopping new traffic while finishing in-flight requests prevents HTTP 502 errors."}
+  ]
+}
+];
+
+/* ============ 16 INTERACTIVE SIMULATIONS ============ */
+const SIMS={};
+
+/* 1. Memory */
+SIMS.memory=(root,ctx)=>{
+  let objs=[],nid=1,cacheN=0,payload=null,hist=[0],running=false;
+  root.innerHTML=`<div class="sim-controls"><button class="btn" data-a="new">① payload = {…}</button><button class="btn" data-a="append">② cache.append(payload)</button><button class="btn" data-a="del">③ del payload</button><button class="btn" data-a="clear">④ cache.clear()</button></div>
+  <div class="sim-controls"><span class="lbl">LOAD TEST</span><button class="btn warn" data-a="leak">30 requests · leaky</button><button class="btn good" data-a="fixed">30 requests · fixed</button><button class="btn ghost" data-a="reset">Reset</button></div>
+  <div class="balloons" id="b"></div>
+  <div class="lbl">LIVE OBJECTS <span id="cnt"></span></div><div class="meter"><i id="m"></i></div>
+  <canvas class="sp" id="sp" width="800" height="70"></canvas>
+  <div class="note" id="msg" style="margin-top:10px" aria-live="polite">Press ① to create an object. The badge on each balloon is its reference count.</div>`;
+  const $=s=>root.querySelector(s);
+  const live=()=>objs.filter(o=>!o.freed);
+  function check(){objs.forEach(o=>{if(!o.freed&&o.holders.size===0){o.freed=true;ctx.after(()=>{objs=objs.filter(x=>x!==o);draw()},750)}})}
+  function draw(){
+    const L=objs.slice(-14);
+    $("#b").innerHTML=(objs.length>14?`<div class="more">+${objs.length-14} older…</div>`:"")+L.map(o=>`<div class="balloon ${o.freed?"freed":""}"><div class="bl">🎈<b>${o.freed?0:o.holders.size}</b></div><div class="hid">dict #${o.id}</div><div class="hold">${[...o.holders].map(h=>`<span>${h}</span>`).join("")||'<span class="none">no refs</span>'}</div></div>`).join("")||'<div class="empty">No objects yet. Press ①</div>';
+    const n=live().length;$("#cnt").textContent="· "+n;
+    const m=$("#m");m.style.width=Math.min(100,n*100/50)+"%";m.className=n>25?"red":"";
+    spark($("#sp"),hist,{max:50,color:n>25?"#dc2626":"#2563eb"});
+  }
+  function msg(t,c){const e=$("#msg");e.textContent=t;e.className="note "+(c||"")}
+  function act(a,q){
+    if(a==="new"){if(payload&&!payload.freed)payload.holders.delete("payload");const o={id:nid++,holders:new Set(["payload"])};objs.push(o);payload=o;check();if(!q)msg("Created dict #"+o.id+" with refcount 1.")}
+    if(a==="append"){if(!payload||payload.freed){if(!q)msg("No payload to append. Press ① first.","warn");return}payload.holders.add("cache["+(cacheN++)+"]");if(!q)msg("The list added a strong reference: refcount "+payload.holders.size+".")}
+    if(a==="del"){if(!payload){if(!q)msg("Nothing to delete.","warn");return}payload.holders.delete("payload");const o=payload;payload=null;check();if(!q)msg(o.freed?"Refcount hit 0, so the object is freed immediately.":"Name removed, but the cache still holds a reference, so the object LEAKS.",o.freed?"good":"bad")}
+    if(a==="clear"){objs.forEach(o=>[...o.holders].forEach(h=>{if(h.startsWith("cache["))o.holders.delete(h)}));check();if(!q)msg("Cache cleared. Unreferenced objects are freed.","good")}
+    hist.push(live().length);if(hist.length>80)hist.shift();draw();
+  }
+  function run(lk){
+    if(running)return;running=true;let i=0;
+    msg(lk?"Running 30 requests with the leaky global AUDIT list…":"Running 30 requests with the bounded summary…");
+    const id=ctx.every(()=>{
+      act("new",1);if(lk)act("append",1);act("del",1);i++;
+      if(i>=30){ctx.stop(id);running=false;const n=live().length;msg(lk?`${n} objects stuck in RAM after 30 requests.`:`${n} object(s) alive. Memory stayed flat.`,lk?"bad":"good")}
+    },100);
+  }
+  root.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="leak")run(true);else if(a==="fixed")run(false);else if(a==="reset"){objs=[];nid=1;cacheN=0;payload=null;hist=[0];msg("Reset.");draw()}else act(a)});
+  draw();
+};
+
+/* 2. Descriptors */
+SIMS.descriptors=(root,ctx)=>{
+  root.innerHTML=`<div class="sim-controls"><label class="chk"><input type="checkbox" id="d1" checked> Class data descriptor <code>qty = Positive()</code></label><label class="chk"><input type="checkbox" id="d2"> Instance <code>__dict__['qty']</code></label><label class="chk"><input type="checkbox" id="d3"> Class plain attr <code>qty = 1</code></label></div>
+  <div class="sim-controls"><span class="lbl">VALUE</span><input type="number" id="v" class="inp" value="-5" aria-label="Value to assign"><button class="btn primary" id="w">item.qty = value</button><button class="btn" id="r">print(item.qty)</button></div>
+  <div class="ladder"><div class="rung" id="r0"><b>1</b> Data descriptor on type? (__set__ / __delete__)</div><div class="rung" id="r1"><b>2</b> Key in instance __dict__?</div><div class="rung" id="r2"><b>3</b> Non-data descriptor or plain class attribute?</div><div class="rung" id="r3"><b>4</b> AttributeError</div></div>
+  <div class="note" id="res" aria-live="polite">Choose checkboxes, then read or write the attribute.</div>`;
+  const $=s=>root.querySelector(s);
+  function play(hit,final,cls){
+    const rs=[0,1,2,3].map(i=>$("#r"+i));rs.forEach(r=>r.className="rung");$("#res").className="note";$("#res").textContent="Walking the MRO…";
+    for(let i=0;i<=hit;i++)ctx.after(()=>{rs[i].classList.add(i===hit?(hit===3?"err":"hit"):"visit")},i*420);
+    ctx.after(()=>{$("#res").innerHTML=final;$("#res").className="note "+cls},(hit+1)*420+80);
+  }
+  $("#r").onclick=()=>{
+    if($("#d1").checked)play(0,"Rung 1 hit: <code>Positive.__get__</code> runs and returns <b>3</b>. The instance __dict__ is bypassed.","good");
+    else if($("#d2").checked)play(1,"Rung 2 hit: found <code>'qty'</code> in the instance __dict__.","good");
+    else if($("#d3").checked)play(2,"Rung 3 hit: returns the plain class attribute <b>1</b>.","good");
+    else play(3,"Nothing matched: <code>AttributeError</code>.","bad");
+  };
+  $("#w").onclick=()=>{
+    const v=Number($("#v").value);
+    if($("#d1").checked){
+      if(v<=0)play(0,`Rung 1 hit: <code>Positive.__set__</code> rejects ${esc(v)} with <b>ValueError</b>.`,"good");
+      else play(0,`Rung 1 hit: <code>__set__</code> validates ${esc(v)} and stores it in <code>_qty</code>.`,"good");
+    }else play(1,`No data descriptor, so Python writes <code>${esc(v)}</code> straight into __dict__. Validation is bypassed.`,"bad");
+  };
+};
+
+/* 3. Big-O */
+SIMS.bigo=(root,ctx)=>{
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">n =</span><input type="range" id="n" min="10" max="60" value="50" aria-label="Collection size"><b id="nl" style="font-family:'JetBrains Mono',monospace;font-size:13px"></b></div><div id="bars"></div>
+  <div class="sim-controls" style="margin-top:12px"><span class="lbl">SEARCH RACE · find index 23 of 32</span><button class="btn primary" id="go">▶ Run race</button></div>
+  <div class="lane-title"><span>🐢 list scan</span><span id="c1"></span></div><div class="cells" id="g1" style="grid-template-columns:repeat(32,1fr)"></div>
+  <div class="lane-title"><span>🔎 bisect (sorted)</span><span id="c2"></span></div><div class="cells" id="g2" style="grid-template-columns:repeat(32,1fr)"></div>
+  <div class="lane-title"><span>⚡ set hash lookup</span><span id="c3"></span></div><div class="cells" id="g3" style="grid-template-columns:repeat(32,1fr)"></div>`;
+  const $=s=>root.querySelector(s);
+  const fmt=x=>x>=1e6?(x/1e6).toFixed(1)+"M":x>=1e3?(x/1e3).toFixed(1)+"k":Math.round(x);
+  function bars(){
+    const n=Math.round(Math.pow(10,$("#n").value/10));$("#nl").textContent=" "+n.toLocaleString();
+    const ops=[["list: x in lst",n,"#dc2626"],["list.pop(0)",n,"#f97316"],["bisect (sorted)",Math.log2(n)+1,"#2563eb"],["set / dict lookup",1,"#16a34a"],["deque.popleft()",1,"#16a34a"]];
+    $("#bars").innerHTML=ops.map(o=>`<div class="barrow"><span>${o[0]}</span><div class="bar"><i style="background:${o[2]}" data-w="${Math.log10(o[1]+1)/6.01*100}"></i></div><span>≈ ${fmt(o[1])} steps</span></div>`).join("");
+    requestAnimationFrame(()=>root.querySelectorAll(".bar i").forEach(i=>i.style.width=Math.max(2,i.dataset.w)+"%"));
+  }
+  $("#n").oninput=bars;bars();
+  const N=32,T=23;const mk=id=>{$(id).innerHTML=Array.from({length:N},(_,i)=>`<div class="cell">${i}</div>`).join("");return[...$(id).children]};
+  let g1=mk("#g1"),g2=mk("#g2"),g3=mk("#g3"),busy=[];
+  $("#go").onclick=()=>{
+    busy.forEach(i=>ctx.stop(i));busy=[];
+    g1=mk("#g1");g2=mk("#g2");g3=mk("#g3");["#c1","#c2","#c3"].forEach(c=>$(c).textContent="");
+    let i=0;const id1=ctx.every(()=>{g1[i].classList.add(i===T?"hitc":"scan");$("#c1").textContent=(i+1)+" steps";if(i===T)ctx.stop(id1);i++},90);
+    let lo=0,hi=N-1,steps=0;const id2=ctx.every(()=>{const mid=(lo+hi)>>1;steps++;for(let k=0;k<N;k++)if(k<lo||k>hi)g2[k].classList.add("dim");g2[mid].classList.add(mid===T?"hitc":"scan");$("#c2").textContent=steps+" steps";if(mid===T){ctx.stop(id2);return}if(mid<T)lo=mid+1;else hi=mid-1},420);
+    busy.push(id1,id2,ctx.after(()=>{g3[T].classList.add("hitc");$("#c3").textContent="1 step"},250));
+  };
+};
+
+/* 4. Bytecode & PEP 659 */
+SIMS.bytecode=(root,ctx)=>{
+  let step=0,spec=false,tm=null;
+  const ops=[
+    {op:"LOAD_FAST",arg:"price",stack:["100.0"],c:2,desc:"Push local slot 0 (price = 100.0) onto the evaluation stack."},
+    {op:"LOAD_CONST",arg:"1.0",stack:["100.0","1.0"],c:2,desc:"Push the constant 1.0 onto the stack."},
+    {op:"LOAD_FAST",arg:"rate",stack:["100.0","1.0","0.18"],c:2,desc:"Push local slot 1 (rate = 0.18) onto the stack."},
+    {op:"BINARY_OP",sop:"BINARY_OP_ADD_FLOAT",arg:"+",stack:["100.0","1.18"],c:18,sc:4,desc:"Pop 0.18 and 1.0, add them, push 1.18."},
+    {op:"BINARY_OP",sop:"BINARY_OP_MULTIPLY_FLOAT",arg:"*",stack:["118.0"],c:18,sc:4,desc:"Pop 1.18 and 100.0, multiply, push 118.0."},
+    {op:"RETURN_VALUE",arg:"",stack:[],c:3,desc:"Pop 118.0 from the stack and return it to the caller."}
+  ];
+  root.innerHTML=`<div class="sim-controls"><button class="btn primary" id="play">▶ Play VM</button><button class="btn" id="nx">Step →</button><button class="btn ghost" id="rs">Reset</button><label class="chk"><input type="checkbox" id="sp"> Enable PEP 659 specialization</label></div>
+  <div class="vm-grid"><div class="vm-box"><div class="lbl">BYTECODE (add_tax)</div><div id="bc" style="margin-top:6px"></div></div><div class="vm-box"><div class="lbl">EVALUATION STACK (LIFO)</div><div class="stack-col" id="stk" style="margin-top:6px"></div><div class="lbl" style="margin-top:10px">LOCALS: <code>price=100.0</code> <code>rate=0.18</code></div></div></div>
+  <div class="stats"><div class="stat"><b id="cyc">0</b><span>Illustrative cost units</span></div><div class="stat"><b id="mode">Generic</b><span>Interpreter mode</span></div></div>
+  <div class="note" id="msg" aria-live="polite">Click Step → or Play VM to watch the CPython stack machine execute.</div>`;
+  const $=s=>root.querySelector(s);
+  function draw(){
+    const cur=ops[step];let cycles=0;
+    for(let i=0;i<=step;i++){const o=ops[i];cycles+=spec&&o.sc?o.sc:o.c}
+    $("#bc").innerHTML=ops.map((o,i)=>`<div class="bc-row ${i===step?"ip":""}"><span>${i*2} ${(spec&&o.sop)?o.sop:o.op}</span><span>${o.arg}</span></div>`).join("");
+    $("#stk").innerHTML=cur.stack.length?cur.stack.map(v=>`<div class="stack-item">${v}</div>`).join(""):'<div class="empty">Stack empty (returned 118.0)</div>';
+    $("#cyc").textContent=cycles;$("#mode").textContent=spec?"Specialized":"Generic";
+    $("#msg").textContent=cur.desc+(spec&&cur.sop?" Quickened: the generic type check is skipped.":"");
+  }
+  const stopPlay=()=>{if(tm){ctx.stop(tm);tm=null}$("#play").textContent="▶ Play VM"};
+  $("#sp").onchange=()=>{spec=$("#sp").checked;draw()};
+  $("#nx").onclick=()=>{step=(step+1)%ops.length;draw()};
+  $("#rs").onclick=()=>{stopPlay();step=0;draw()};
+  $("#play").onclick=()=>{
+    if(tm){stopPlay();return}
+    if(step===ops.length-1)step=0;
+    $("#play").textContent="Ⅱ Pause";draw();
+    tm=ctx.every(()=>{if(step===ops.length-1){stopPlay();return}step++;draw()},850);
+  };
+  draw();
+};
+
+/* 5. Generators */
+SIMS.generators=(root,ctx)=>{
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">FILE SIZE</span><input type="range" id="sz" min="1" max="20" value="6" aria-label="File size in GB"><b id="szl" style="font:600 13px 'JetBrains Mono',monospace"></b><button class="btn primary" id="race">▶ Race</button><button class="btn" id="nx">next()</button><button class="btn ghost" id="rs">Reset</button></div>
+  <div class="lane-title"><span>📦 readlines() / list</span><span id="lm"></span></div><div class="meter"><i id="lb" class="red"></i></div><div class="cells" id="L" style="margin-top:8px"></div>
+  <div class="lane-title"><span>🏭 generator stream</span><span id="gm"></span></div><div class="meter"><i id="gb" class="blue"></i></div><div class="cells" id="G" style="margin-top:8px"></div>
+  <div class="note" id="st" style="margin-top:10px" aria-live="polite"><b>g = read_events(path)</b> → <code>GEN_CREATED</code>. Nothing has executed yet.</div>`;
+  const $=s=>root.querySelector(s);const N=20;let li=-1,gi=-1,timer=null;
+  const mk=id=>{$(id).innerHTML=Array.from({length:N},(_,i)=>`<div class="cell">${i+1}</div>`).join("");return[...$(id).children]};
+  let L=mk("#L"),G=mk("#G");
+  function sz(){const s=+$("#sz").value;$("#szl").textContent=" "+s+" GB";return s}
+  function mem(){const s=sz();$("#lm").textContent=li<0?"0 GB":s+" GB in RAM";$("#lb").style.width=li<0?"0%":(s/20*100)+"%";$("#gm").textContent=gi<0?"0 GB":"≈ 0.001 GB";$("#gb").style.width=gi<0?"0%":"2%"}
+  function stepG(){if(gi>=N)return false;gi++;G.forEach((c,i)=>c.className="cell"+(i<gi?" done":i===gi?" cur":""));if(gi>=N){G.forEach(c=>c.className="cell done");$("#st").innerHTML="Exhausted → <code>StopIteration</code>. Peak memory stayed flat.";return false}$("#st").innerHTML=`<code>next(g)</code> #${gi+1} paused at <code>yield</code> → <code>GEN_SUSPENDED</code>.`;mem();return true}
+  function stepL(){if(li<0){li=0;L.forEach(c=>c.className="cell mem")}else li++;L.forEach((c,i)=>{if(i<li)c.className="cell done"});return li<N}
+  $("#sz").oninput=mem;$("#nx").onclick=()=>stepG();
+  $("#race").onclick=()=>{if(timer)return;li=-1;gi=-1;L=mk("#L");G=mk("#G");stepL();mem();timer=ctx.every(()=>{const a=stepL(),b=stepG();if(!a&&!b){ctx.stop(timer);timer=null}},220)};
+  $("#rs").onclick=()=>{if(timer)ctx.stop(timer);timer=null;li=-1;gi=-1;L=mk("#L");G=mk("#G");$("#st").innerHTML="<b>g = read_events(path)</b> → <code>GEN_CREATED</code>.";mem()};
+  mem();
+};
+
+/* 6. Event loop */
+SIMS.eventloop=(root,ctx)=>{
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">TASKS</span><input type="range" id="n" min="2" max="6" value="4" aria-label="Number of tasks"><b id="nl"></b><span class="lbl">WAIT</span><input type="range" id="w" min="2" max="8" value="4" aria-label="I/O wait"><b id="wl"></b><button class="btn primary" id="run">▶ Run both</button></div>
+  <div class="lane-title"><span>🔴 Blocking (requests.get / time.sleep)</span><span id="t1"></span></div><div class="gantt" id="G1"></div>
+  <div class="lane-title"><span>🟢 Cooperative await</span><span id="t2"></span></div><div class="gantt" id="G2"></div>
+  <div class="sim-controls"><span class="lbl">LEGEND</span><span class="tag" style="background:#2563eb;color:#fff;border:0">CPU</span><span class="tag">▨ waiting on I/O</span><span class="tag" style="background:#dc2626;color:#fff;border:0">loop blocked</span></div>
+  <div class="note" id="sum"></div>`;
+  const $=s=>root.querySelector(s);
+  function sched(mode,n,w){
+    const segs=[];let total;
+    if(mode==="block"){let t=0;for(let i=0;i<n;i++){segs.push({l:0,s:t,e:t+1,k:"cpu"},{l:0,s:t+1,e:t+1+w,k:"block"},{l:i+1,s:t,e:t+1,k:"cpu"},{l:i+1,s:t+1,e:t+1+w,k:"io"},{l:0,s:t+1+w,e:t+2+w,k:"cpu"},{l:i+1,s:t+1+w,e:t+2+w,k:"cpu"});t+=2+w}total=t}
+    else{let t=0;const ie=[];for(let i=0;i<n;i++){segs.push({l:0,s:t,e:t+1,k:"cpu"},{l:i+1,s:t,e:t+1,k:"cpu"},{l:i+1,s:t+1,e:t+1+w,k:"io"});ie.push(t+1+w);t++}
+      let cur=t;for(let i=0;i<n;i++){const s=Math.max(cur,ie[i]);if(s>ie[i])segs.push({l:i+1,s:ie[i],e:s,k:"queued"});segs.push({l:0,s,e:s+1,k:"cpu"},{l:i+1,s,e:s+1,k:"cpu"});cur=s+1}total=cur}
+    return{segs,total};
+  }
+  let curtains=[];
+  function build(){
+    const n=+$("#n").value,w=+$("#w").value;$("#nl").textContent=" "+n;$("#wl").textContent=" "+w;
+    const b=sched("block",n,w),a=sched("async",n,w),scale=b.total;
+    [["#G1",b],["#G2",a]].forEach(([id,r])=>{
+      const names=["event loop",...Array.from({length:n},(_,i)=>"task "+(i+1))];
+      $(id).innerHTML=names.map((nm,li)=>`<div class="g-lane"><span class="nm">${nm}</span>${r.segs.filter(s=>s.l===li).map(s=>`<div class="seg-b ${s.k}" style="left:${s.s/scale*100}%;width:${(s.e-s.s)/scale*100}%"></div>`).join("")}</div>`).join("")+`<div class="curtain" style="left:100%;transition:none"></div>`;
+    });
+    $("#t1").textContent=b.total+" units";$("#t2").textContent=a.total+" units";
+    $("#sum").innerHTML=`Same work, same waits. Blocking takes <b>${b.total}</b> units; awaiting takes <b>${a.total}</b> units (<b>${(b.total/a.total).toFixed(1)}×</b> faster), because other tasks run while one waits.`;
+    curtains=[...root.querySelectorAll(".curtain")];
+  }
+  $("#n").oninput=build;$("#w").oninput=build;build();
+  $("#run").onclick=()=>{
+    const n=+$("#n").value,w=+$("#w").value,r=sched("async",n,w).total/sched("block",n,w).total;
+    curtains.forEach(c=>{c.style.transition="none";c.style.left="0%"});
+    ctx.after(()=>{curtains.forEach((c,i)=>{c.style.transition="left "+(i===0?4:4*r)+"s linear";c.style.left="100%"})},50);
+  };
+};
+
+/* 7. GIL & 3.13t */
+SIMS.gil=(root,ctx)=>{
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">WORK</span><div class="seg" id="wk"><button class="on" data-v="cpu">CPU-bound</button><button data-v="io">I/O-bound</button></div><span class="lbl">WORKERS</span><input type="range" id="n" min="1" max="8" value="4" aria-label="Workers"><b id="nl"></b><button class="btn primary" id="run">▶ Run</button></div>
+  <div class="lbl">STANDARD THREADS (ONE GIL) 🎤</div><div class="workers" id="wt"></div>
+  <div class="lbl">PROCESSES / 3.13t FREE-THREADED ⚡</div><div class="workers" id="wp"></div>
+  <div id="bars"></div><div class="note" id="sum" style="margin-top:8px"></div>`;
+  const $=s=>root.querySelector(s);let work="cpu",tick=0,tm=null;
+  function model(){
+    const n=+$("#n").value,T=16;
+    if(work==="cpu")return{n,single:T,thr:T*(1+0.05*(n-1)),proc:T/n+0.8+0.12*n,ft:T/n+0.2};
+    return{n,single:T*2.2,thr:Math.ceil(T/n)*2+T*0.2,proc:Math.ceil(T/n)*2.2+0.8,ft:Math.ceil(T/n)*2+T*0.18};
+  }
+  function workers(){const m=model();$("#nl").textContent=" "+m.n;$("#wt").innerHTML=Array.from({length:m.n},()=>'<div class="worker">🧵</div>').join("");$("#wp").innerHTML=Array.from({length:m.n},()=>'<div class="worker">⚙️</div>').join("")}
+  function bars(go){
+    const m=model(),mx=Math.max(m.single,m.thr,m.proc,m.ft);
+    const rows=[["1 thread",m.single,"#94a3b8"],[m.n+" threads (GIL)",m.thr,"#f59e0b"],[m.n+" processes",m.proc,"#16a34a"],[m.n+" threads (3.13t)",m.ft,"#2563eb"]];
+    $("#bars").innerHTML=rows.map(r=>`<div class="barrow"><span>${r[0]}</span><div class="bar"><i style="background:${r[2]}" data-w="${r[1]/mx*100}"></i></div><span>${r[1].toFixed(1)}s</span></div>`).join("");
+    requestAnimationFrame(()=>root.querySelectorAll(".bar i").forEach(i=>i.style.width=go?i.dataset.w+"%":"0%"));
+    $("#sum").innerHTML=work==="cpu"?`CPU-bound: standard threads take turns on the GIL, so ${m.n} threads give no speed-up. Processes and free-threaded 3.13t spread across cores. <i>Simplified model, not a benchmark.</i>`:`I/O-bound: waiting releases the GIL, so standard threads overlap the waits well. <i>Simplified model, not a benchmark.</i>`;
+  }
+  function animate(){
+    if(tm)ctx.stop(tm);const ts=[...root.querySelectorAll("#wt .worker")],ps=[...root.querySelectorAll("#wp .worker")];
+    tm=ctx.every(()=>{tick++;ts.forEach((w,i)=>{w.className="worker"+(work==="cpu"?(i===tick%ts.length?" gil":""):(((i+tick)%3)?" lit":" gil"))});ps.forEach(w=>w.className="worker lit")},360);
+  }
+  root.querySelectorAll("#wk button").forEach(b=>b.onclick=()=>{root.querySelectorAll("#wk button").forEach(x=>x.classList.remove("on"));b.classList.add("on");work=b.dataset.v;bars(true);animate()});
+  $("#n").oninput=()=>{workers();bars(true);animate()};
+  $("#run").onclick=()=>{bars(false);ctx.after(()=>bars(true),60);animate()};
+  workers();bars(true);animate();
+};
+
+/* 8. AST */
+const AST={
+  tok(s){const out=[];let i=0;while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
+    if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(s[i+1]||""))){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;out.push({t:"num",v:parseFloat(s.slice(i,j))});i=j;continue}
+    if(/[A-Za-z_]/.test(c)){let j=i;while(j<s.length&&/\w/.test(s[j]))j++;out.push({t:"id",v:s.slice(i,j)});i=j;continue}
+    if(c==="'"||c==='"'){const j=s.indexOf(c,i+1);if(j<0)throw Error("Unterminated string");out.push({t:"str",v:s.slice(i+1,j)});i=j+1;continue}
+    if(s.startsWith("**",i)){out.push({t:"op",v:"**"});i+=2;continue}
+    if("+-*/(),.%".indexOf(c)>=0){out.push({t:"op",v:c});i++;continue}
+    throw Error("Unexpected "+c)}return out},
+  parse(s){const T=AST.tok(s);let p=0;const nx=()=>T[p++],isop=v=>T[p]&&T[p].t==="op"&&T[p].v===v;
+    function expr(){let l=term();while(isop("+")||isop("-")){const o=nx().v;l={k:"BinOp",op:o,l,r:term()}}return l}
+    function term(){let l=un();while(isop("*")||isop("/")||isop("%")){const o=nx().v;l={k:"BinOp",op:o,l,r:un()}}return l}
+    function un(){if(isop("-")){nx();return{k:"UnaryOp",op:"-",v:un()}}return pw()}
+    function pw(){const b=post();if(isop("**")){nx();return{k:"BinOp",op:"**",l:b,r:un()}}return b}
+    function post(){let n=prim();for(;;){if(isop("(")){nx();const a=[];if(!isop(")")){do{a.push(expr())}while(isop(",")&&nx())}if(!isop(")"))throw Error("Expected )");nx();n={k:"Call",f:n,a}}else if(isop(".")){nx();const t=nx();if(!t||t.t!=="id")throw Error("Expected name after .");n={k:"Attribute",v:n,attr:t.v}}else break}return n}
+    function prim(){const t=nx();if(!t)throw Error("Unexpected end");if(t.t==="num")return{k:"Constant",v:t.v};if(t.t==="str")return{k:"Constant",v:t.v,str:1};if(t.t==="id")return{k:"Name",n:t.v};if(t.t==="op"&&t.v==="("){const e=expr();if(!isop(")"))throw Error("Expected )");nx();return e}throw Error("Unexpected "+t.v)}
+    const r=expr();if(p<T.length)throw Error("Unexpected "+T[p].v);return r}
+};
+SIMS.ast=(root,ctx)=>{
+  root.innerHTML=`<div class="sim-controls"><input class="search-input" id="src" style="flex:1;min-width:200px;font-family:'JetBrains Mono',monospace" value="10 + 5 * 2" aria-label="Formula"><button class="btn primary" id="ev">▶ Check &amp; evaluate</button></div>
+  <div class="sim-controls"><span class="lbl">PRESETS</span><button class="btn" data-p="10 + 5 * 2">10 + 5 * 2</button><button class="btn" data-p="price * 0.9 + 5">price * 0.9 + 5</button><button class="btn warn" data-p="__import__('os').system('ls')">__import__('os')…</button><button class="btn warn" data-p="9 ** 9 ** 9">9 ** 9 ** 9</button></div>
+  <div class="sim-controls"><span class="lbl">ALLOWLIST</span><label class="chk"><input type="checkbox" data-op="+" checked> +</label><label class="chk"><input type="checkbox" data-op="-" checked> −</label><label class="chk"><input type="checkbox" data-op="*" checked> ×</label><label class="chk"><input type="checkbox" data-op="/"> ÷</label><label class="chk"><input type="checkbox" data-op="**"> **</label><label class="chk"><input type="checkbox" id="nm"> name <code>price</code> (=100)</label></div>
+  <div class="tree" id="tree"></div><div class="note" id="res" style="margin-top:10px" aria-live="polite"></div>`;
+  const $=s=>root.querySelector(s);let id=0,busy=[];
+  function ops(){return[...root.querySelectorAll("[data-op]")].filter(c=>c.checked).map(c=>c.dataset.op)}
+  function annotate(n){
+    n.id=id++;const al=ops();let ok=true,why="";
+    if(n.k==="Constant"){if(n.str){ok=false;why="strings blocked"}}
+    else if(n.k==="BinOp"){if(al.indexOf(n.op)<0){ok=false;why="op "+n.op+" blocked"}}
+    else if(n.k==="UnaryOp"){if(al.indexOf("-")<0){ok=false;why="unary - blocked"}}
+    else if(n.k==="Name"){if(!($("#nm").checked&&n.n==="price")){ok=false;why="name '"+n.n+"' blocked"}}
+    else if(n.k==="Call"){ok=false;why="calls blocked"}
+    else if(n.k==="Attribute"){ok=false;why="attributes blocked"}
+    n.ok=ok;n.why=why;n.kids=n.k==="BinOp"?[n.l,n.r]:n.k==="UnaryOp"?[n.v]:n.k==="Call"?[n.f].concat(n.a):n.k==="Attribute"?[n.v]:[];n.kids.forEach(annotate);
+  }
+  const label=n=>n.k==="Constant"?(n.str?"'"+esc(n.v)+"'":n.v):n.k==="BinOp"?"BinOp "+esc(n.op):n.k==="UnaryOp"?"UnaryOp −":n.k==="Name"?"Name "+esc(n.n):n.k==="Attribute"?"Attr ."+esc(n.attr):n.k;
+  const rt=n=>`<div class="tn"><div class="chip ${n.ok?"":"bad"}" id="n${n.id}">${label(n)}${n.ok?"":"<small>"+esc(n.why)+"</small>"}<em></em></div>${n.kids.length?`<div class="kids">${n.kids.map(rt).join("")}</div>`:""}</div>`;
+  function post(n,a){n.kids.forEach(k=>post(k,a));a.push(n)}
+  function val(n){if(n.k==="Constant")return n.v;if(n.k==="Name")return 100;if(n.k==="UnaryOp")return-n.v.val;const a=n.l.val,b=n.r.val;switch(n.op){case"+":return a+b;case"-":return a-b;case"*":return a*b;case"/":if(b===0)throw Error("division by zero");return a/b;case"**":return Math.pow(a,b);case"%":return a%b}}
+  function go(){
+    busy.forEach(i=>ctx.stop(i));busy=[];id=0;const res=$("#res");let tree;
+    try{tree=AST.parse($("#src").value)}catch(e){$("#tree").innerHTML="";res.className="note bad";res.textContent="SyntaxError: "+e.message;return}
+    annotate(tree);$("#tree").innerHTML=rt(tree);const order=[];post(tree,order);const bad=order.filter(n=>!n.ok);
+    if(bad.length){res.className="note bad";res.innerHTML=`🛑 <b>Rejected before execution:</b> ${esc(bad[0].why)}. Nothing ran.`;return}
+    res.className="note";res.textContent="All nodes allowed. Evaluating bottom-up…";let i=0;
+    const t=ctx.every(()=>{
+      if(i>0)$("#n"+order[i-1].id).classList.remove("run");
+      if(i>=order.length){ctx.stop(t);res.className="note good";res.innerHTML=`✅ Result: <b>${tree.val}</b>`;return}
+      const n=order[i];try{n.val=val(n)}catch(e){ctx.stop(t);res.className="note bad";res.textContent="Error: "+e.message;return}
+      if(!isFinite(n.val)||Math.abs(n.val)>1e12){ctx.stop(t);$("#n"+n.id).classList.add("bad");res.className="note bad";res.innerHTML="🛑 <b>Result limit (&gt;10¹²) reached.</b> Numeric caps stop denial-of-service expressions.";return}
+      const c=$("#n"+n.id);c.classList.add("run");c.querySelector("em").textContent="= "+(Math.round(n.val*1e4)/1e4);i++;
+    },450);busy.push(t);
+  }
+  $("#ev").onclick=go;root.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{$("#src").value=b.dataset.p;go()});
+  root.querySelectorAll("[data-op],#nm").forEach(c=>c.onchange=go);$("#src").onkeydown=e=>{if(e.key==="Enter")go()};go();
+};
+
+/* 9. Context managers */
+SIMS.ctx=(root,ctx)=>{
+  const LIM=8;let leaked=0,mode="manual",boom=true,busy=false;
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">STYLE</span><div class="seg" id="md"><button class="on bad" data-v="manual">Manual close()</button><button data-v="with">with block</button></div><label class="chk"><input type="checkbox" id="bm" checked> Raise exception mid-way</label></div>
+  <div class="sim-controls"><button class="btn primary" id="r1">Run 1 call</button><button class="btn warn" id="r10">Run 10-row batch</button><button class="btn ghost" id="rs">Reset FDs</button></div>
+  <div class="steps"><div class="step" id="s0"><b>1</b> Acquire resource (<code>open()</code> / <code>__enter__</code>)</div><div class="step" id="s1"><b>2</b> Execute body (parse row)</div><div class="step" id="s2"><b>3</b> Exception raised?</div><div class="step" id="s3"><b>4</b> Cleanup (<code>close()</code> / <code>__exit__</code>)</div></div>
+  <div class="lbl">OS FILE DESCRIPTOR POOL (${LIM} MAX)</div><div class="fds" id="fds"></div>
+  <div class="note" id="msg" aria-live="polite">Run a call or a 10-row batch and watch the descriptor pool.</div>`;
+  const $=s=>root.querySelector(s);
+  function drawFds(){$("#fds").innerHTML=Array.from({length:LIM},(_,i)=>`<div class="fd ${i<leaked?"leak":""}">${i<leaked?"🔥":"📄"}</div>`).join("")}
+  function runOnce(cb){
+    if(leaked>=LIM){$("#msg").className="note bad";$("#msg").textContent="💥 OSError: [Errno 24] Too many open files. The process can't open anything else.";if(cb)cb(false);return}
+    const st=[0,1,2,3].map(i=>$("#s"+i));st.forEach(s=>s.className="step");
+    st[0].classList.add("on");
+    ctx.after(()=>{st[0].className="step ok";st[1].classList.add("on")},220);
+    ctx.after(()=>{
+      st[1].className="step "+(boom?"no":"ok");
+      if(boom)st[2].className="step no";else st[2].className="step ok";
+      if(mode==="with"||!boom){
+        st[3].className="step ok";$("#msg").className="note good";
+        $("#msg").textContent=mode==="with"?"__exit__ ran unconditionally, so the descriptor was released.":"No exception, so manual close() ran.";
+      }else{
+        st[3].className="step no";leaked++;drawFds();$("#msg").className="note bad";
+        $("#msg").textContent=`The exception skipped f.close(). Leaked ${leaked}/${LIM} file descriptors.`;
+      }
+      if(cb)cb(true);
+    },460);
+  }
+  root.querySelectorAll("#md button").forEach(b=>b.onclick=()=>{root.querySelectorAll("#md button").forEach(x=>x.className="");mode=b.dataset.v;b.className="on "+(mode==="with"?"ok":"bad")});
+  $("#bm").onchange=()=>{boom=$("#bm").checked};
+  $("#r1").onclick=()=>{if(!busy){busy=true;runOnce(()=>{busy=false})}};
+  $("#r10").onclick=()=>{
+    if(busy)return;busy=true;let n=0;
+    const go=()=>{if(n>=10){busy=false;return}n++;runOnce(ok=>{if(ok)ctx.after(go,180);else busy=false})};go();
+  };
+  $("#rs").onclick=()=>{leaked=0;drawFds();$("#msg").className="note";$("#msg").textContent="Descriptor pool reset (process restarted)."};
+  drawFds();
+};
+
+/* 10. Typing & Protocols */
+SIMS.typing=(root)=>{
+  const protos={SupportsRead:["read()"],Serializer:["dumps()","loads()"],Comparable:["__lt__()","__eq__()"]};
+  let curP="Serializer";
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">PROTOCOL</span><div class="seg" id="pr"><button data-v="SupportsRead">SupportsRead</button><button class="on" data-v="Serializer">Serializer</button><button data-v="Comparable">Comparable</button></div></div>
+  <div class="note" id="req" style="margin-bottom:6px"></div>
+  <div class="sim-controls"><span class="lbl">CANDIDATE CLASS METHODS</span><div id="mths" style="display:flex;gap:12px;flex-wrap:wrap"></div></div>
+  <div class="note" id="pres" aria-live="polite"></div>
+  <div class="sim-controls" style="margin-top:14px"><span class="lbl">VARIANCE TESTER</span><button class="btn warn" id="v1">Pass list[Dog] → list[Animal]</button><button class="btn good" id="v2">Pass list[Dog] → Sequence[Animal]</button></div>
+  <div class="note" id="vres" aria-live="polite">Click a variance test to see why mutable containers are invariant.</div>`;
+  const $=s=>root.querySelector(s);
+  const allMethods=["read()","dumps()","loads()","__lt__()","__eq__()"];
+  let has=new Set(["dumps()","loads()"]);
+  function draw(){
+    $("#mths").innerHTML=allMethods.map(m=>`<label class="chk"><input type="checkbox" data-m="${m}" ${has.has(m)?"checked":""}> <code>${m}</code></label>`).join("");
+    $("#mths").querySelectorAll("input").forEach(i=>i.onchange=()=>{if(i.checked)has.add(i.dataset.m);else has.delete(i.dataset.m);check()});
+    check();
+  }
+  function check(){
+    const req=protos[curP],miss=req.filter(m=>!has.has(m));
+    $("#req").innerHTML=`<code>class ${curP}(Protocol)</code> requires: ${req.map(r=>`<code>${r}</code>`).join(" ")}`;
+    if(!miss.length){$("#pres").className="note good";$("#pres").innerHTML=`✅ <b>Structural match.</b> The candidate satisfies <code>${curP}</code> without inheriting from it.`}
+    else{$("#pres").className="note bad";$("#pres").innerHTML=`❌ <b>Type error:</b> missing required method(s): <code>${miss.join(", ")}</code>.`}
+  }
+  root.querySelectorAll("#pr button").forEach(b=>b.onclick=()=>{root.querySelectorAll("#pr button").forEach(x=>x.classList.remove("on"));b.classList.add("on");curP=b.dataset.v;check()});
+  $("#v1").onclick=()=>{$("#vres").className="note bad";$("#vres").innerHTML="❌ <b>Rejected (invariant):</b> if <code>list[Dog]</code> were accepted as <code>list[Animal]</code>, the function could call <code>animals.append(Cat())</code> and corrupt your list of Dogs."};
+  $("#v2").onclick=()=>{$("#vres").className="note good";$("#vres").innerHTML="✅ <b>Accepted (covariant):</b> <code>Sequence[Animal]</code> is read-only, so passing <code>list[Dog]</code> is type-safe."};
+  draw();
+};
+
+/* 11. Zero-copy */
+SIMS.zerocopy=(root)=>{
+  root.innerHTML=`<div class="sim-controls"><button class="btn warn" id="sl">Slice bytes (copies)</button><button class="btn good" id="mv">memoryview + unpack_from</button><button class="btn ghost" id="rs">Reset</button></div>
+  <div class="lbl">32-BYTE PACKET BUFFER (!I H header + 26 B payload)</div>
+  <div class="bytes" id="buf">${Array.from({length:32},(_,i)=>`<div class="b ${i<6?"h":""}">${i<6?"H"+i:"P"}</div>`).join("")}<div class="view" id="win" style="left:0;width:0;opacity:0"></div></div>
+  <div class="lbl" style="margin-top:8px">HEAP ALLOCATIONS (COPIES)</div><div class="heap" id="hp"><div class="empty">No heap copies yet.</div></div>
+  <div class="sim-controls" style="margin-top:12px"><span class="lbl">PKT SIZE</span><input type="range" id="ps" min="64" max="4096" step="64" value="1024" aria-label="Packet size"><b id="psl"></b><span class="lbl">PKTS/SEC</span><input type="range" id="pr" min="5000" max="100000" step="5000" value="50000" aria-label="Packets per second"><b id="prl"></b></div>
+  <div class="note" id="calc"></div>`;
+  const $=s=>root.querySelector(s);
+  function upd(){
+    const ps=+$("#ps").value,pr=+$("#pr").value;$("#psl").textContent=" "+ps+" B";$("#prl").textContent=" "+(pr/1000)+"k/s";
+    const mbs=(ps*pr/1048576).toFixed(1);
+    $("#calc").innerHTML=`Slicing copies ≈ <b>${mbs} MB/s</b> into temporary bytes objects (${(pr*3).toLocaleString()} allocations/s). <code>memoryview</code> + <code>unpack_from</code> copies <b>0 MB/s</b>.`;
+  }
+  $("#sl").onclick=()=>{$("#win").style.opacity=0;$("#hp").innerHTML='<div class="chunk">copy [:4] · 4 B</div><div class="chunk">copy [4:6] · 2 B</div><div class="chunk">copy [6:] · 26 B</div>'};
+  $("#mv").onclick=()=>{$("#win").style.opacity=1;$("#win").style.left=(6*24)+"px";$("#win").style.width=(26*24-2)+"px";$("#hp").innerHTML='<div class="note good" style="padding:4px 10px">0 bytes copied. The green window points straight at the original buffer.</div>'};
+  $("#rs").onclick=()=>{$("#win").style.opacity=0;$("#hp").innerHTML='<div class="empty">No heap copies yet.</div>'};
+  $("#ps").oninput=upd;$("#pr").oninput=upd;upd();
+};
+
+/* 12. LRU cache */
+SIMS.lru=(root)=>{
+  let cap=4,unb=false,pat="hot",cache=new Map(),hits=0,misses=0,evicts=0,seq=0;
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">MAXSIZE</span><input type="range" id="cp" min="2" max="8" value="4" aria-label="Cache size"><b id="cpl"> 4</b><label class="chk"><input type="checkbox" id="ub"> Unbounded (None)</label></div>
+  <div class="sim-controls"><span class="lbl">TRAFFIC</span><div class="seg" id="pt"><button class="on" data-v="hot">Hot 80/20</button><button data-v="rr">Round-robin</button><button data-v="uniq">Unique keys</button></div><button class="btn primary" id="s1">Send 1</button><button class="btn" id="s25">Burst 25</button><button class="btn ghost" id="rs">Reset</button></div>
+  <div class="slots" id="sl"><div class="empty">Cache empty</div></div>
+  <div class="stats"><div class="stat"><b id="hr">0%</b><span>Hit rate</span></div><div class="stat"><b id="ht">0</b><span>Hits</span></div><div class="stat"><b id="ms">0</b><span>Misses</span></div><div class="stat"><b id="ev">0</b><span>Evictions</span></div></div>
+  <div class="note" id="msg" aria-live="polite">Send requests to observe LRU hits, misses and evictions.</div>`;
+  const $=s=>root.querySelector(s);
+  function nextKey(){
+    seq++;
+    if(pat==="hot")return Math.random()<0.8?"k"+(1+Math.floor(Math.random()*3)):"k"+(4+Math.floor(Math.random()*8));
+    if(pat==="rr")return"k"+((seq%6)+1);
+    return"uid-"+seq;
+  }
+  function req(show){
+    const k=nextKey();let hit=false;
+    if(cache.has(k)){hit=true;hits++;cache.delete(k);cache.set(k,1)}
+    else{misses++;if(!unb&&cache.size>=cap){const old=cache.keys().next().value;cache.delete(old);evicts++}cache.set(k,1)}
+    if(show)draw(k,hit);
+  }
+  function draw(lastK,hit){
+    const all=[...cache.keys()],entries=all.slice(-14);
+    $("#sl").innerHTML=(all.length>14?`<span class="more">+${all.length-14} older…</span>`:"")+(entries.length?entries.map(k=>`<div class="slot ${k===lastK?(hit?"hit":"miss"):""}">${k}</div>`).join(""):'<div class="empty">Cache empty</div>');
+    const tot=hits+misses;$("#hr").textContent=tot?Math.round(hits/tot*100)+"%":"0%";$("#ht").textContent=hits;$("#ms").textContent=misses;$("#ev").textContent=evicts;
+    if(unb&&cache.size>12){$("#msg").className="note bad";$("#msg").textContent=`⚠️ The unbounded cache holds ${cache.size} keys with 0 evictions: a memory leak in waiting.`}
+    else{$("#msg").className="note";$("#msg").textContent=`Cache size: ${cache.size}${unb?" (unbounded)":" / "+cap}.`}
+  }
+  $("#cp").oninput=()=>{cap=+$("#cp").value;$("#cpl").textContent=" "+cap;if(!unb){while(cache.size>cap){cache.delete(cache.keys().next().value);evicts++}}draw()};
+  $("#ub").onchange=()=>{unb=$("#ub").checked;draw()};
+  root.querySelectorAll("#pt button").forEach(b=>b.onclick=()=>{root.querySelectorAll("#pt button").forEach(x=>x.classList.remove("on"));b.classList.add("on");pat=b.dataset.v});
+  $("#s1").onclick=()=>req(true);
+  $("#s25").onclick=()=>{for(let i=0;i<24;i++)req(false);req(true)};
+  $("#rs").onclick=()=>{cache.clear();hits=0;misses=0;evicts=0;seq=0;draw()};
+};
+
+/* 13. FFI boundary */
+SIMS.ffi=(root)=>{
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">ELEMENTS (N)</span><input type="range" id="n" min="10" max="60" value="40" aria-label="Element count"><b id="nl" style="font:600 13px 'JetBrains Mono',monospace"></b></div>
+  <div id="bars"></div><div class="note" id="msg" style="margin-top:10px"></div>`;
+  const $=s=>root.querySelector(s);
+  const fmt=v=>v<1000?v.toFixed(1)+" µs":(v/1000).toFixed(2)+" ms";
+  function draw(){
+    const n=Math.round(Math.pow(10,$("#n").value/10));$("#nl").textContent=" "+n.toLocaleString();
+    const py=n*0.045,perItem=n*0.095,batched=12+n*0.002,mx=Math.max(py,perItem,batched);
+    const rows=[["Pure Python loop",py,"#f59e0b"],["Per-item FFI call",perItem,"#dc2626"],["Batched PyO3 / NumPy",batched,"#16a34a"]];
+    $("#bars").innerHTML=rows.map(r=>`<div class="barrow"><span>${r[0]}</span><div class="bar"><i style="background:${r[2]};width:${Math.max(2,r[1]/mx*100)}%"></i></div><span>${fmt(r[1])}</span></div>`).join("");
+    $("#msg").innerHTML=n<500?`At small N (${n}), the fixed setup cost (~12 µs) makes a batched call no faster than plain Python.`:`At N = ${n.toLocaleString()}, the <b>batched</b> call is <b>${(py/batched).toFixed(1)}×</b> faster than Python, while per-item native calls are actually <b>slower</b>. <i>Illustrative cost model.</i>`;
+  }
+  $("#n").oninput=draw;draw();
+};
+
+/* 14. Resilience */
+SIMS.resilience=(root,ctx)=>{
+  let q=0,hist=[0],bounded=true,tm=null;
+  root.innerHTML=`<div class="sim-controls"><div class="seg" id="tb"><button class="on" data-v="q">Queue backpressure</button><button data-v="r">Retry storm &amp; breaker</button></div></div>
+  <div id="t1">
+    <div class="sim-controls"><span class="lbl">PRODUCER</span><input type="range" id="pr" min="1" max="8" value="6" aria-label="Producer rate"><span class="lbl">CONSUMER</span><input type="range" id="cr" min="1" max="8" value="3" aria-label="Consumer rate"><label class="chk"><input type="checkbox" id="bd" checked> Bounded (maxsize=12)</label><button class="btn primary" id="go">▶ Start</button><button class="btn ghost" id="qrs">Reset</button></div>
+    <div class="lbl">QUEUE DEPTH <span id="qd">0</span></div><div class="meter"><i id="qm"></i></div>
+    <canvas class="sp" id="sp" width="800" height="70"></canvas>
+    <div class="note" id="qmsg" style="margin-top:8px" aria-live="polite">Start to compare bounded backpressure with unbounded memory growth.</div>
+  </div>
+  <div id="t2" style="display:none">
+    <div class="sim-controls"><span class="lbl">STRATEGY</span><div class="seg" id="st"><button class="on bad" data-v="fixed">Fixed 1 s</button><button data-v="exp">Exp backoff</button><button data-v="jit">Full jitter</button></div><label class="chk"><input type="checkbox" id="cb"> Circuit breaker</label><button class="btn primary" id="rgo">▶ Simulate 200 clients</button></div>
+    <canvas class="sp" id="rsp" width="800" height="80" style="height:80px"></canvas>
+    <div class="note" id="rmsg" style="margin-top:8px" aria-live="polite">Simulate 200 clients hitting a short outage.</div>
+  </div>`;
+  const $=s=>root.querySelector(s);
+  const stopQ=()=>{if(tm){ctx.stop(tm);tm=null}$("#go").textContent="▶ Start"};
+  root.querySelectorAll("#tb button").forEach(b=>b.onclick=()=>{
+    root.querySelectorAll("#tb button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    const t=b.dataset.v;$("#t1").style.display=t==="q"?"block":"none";$("#t2").style.display=t==="r"?"block":"none";if(t!=="q")stopQ();
+  });
+  $("#bd").onchange=()=>{bounded=$("#bd").checked;if(bounded&&q>12)q=12};
+  $("#qrs").onclick=()=>{stopQ();q=0;hist=[0];$("#qd").textContent="0";$("#qm").style.width="0%";spark($("#sp"),hist,{max:40});$("#qmsg").className="note";$("#qmsg").textContent="Reset."};
+  $("#go").onclick=()=>{
+    if(tm){stopQ();return}
+    $("#go").textContent="Ⅱ Stop";
+    tm=ctx.every(()=>{
+      const prod=+$("#pr").value,cons=+$("#cr").value;let blocked=false;
+      for(let i=0;i<prod;i++){if(!bounded||q<12)q++;else blocked=true}
+      q=Math.max(0,q-cons);
+      hist.push(q);if(hist.length>60)hist.shift();
+      $("#qd").textContent=q+(bounded?" / 12 (bounded)":" (unbounded)");
+      const m=$("#qm");m.style.width=Math.min(100,q*100/40)+"%";m.className=q>20?"red":"blue";
+      spark($("#sp"),hist,{max:Math.max(40,...hist),color:q>20?"#dc2626":"#2563eb"});
+      $("#qmsg").className="note "+(q>20?"bad":blocked?"warn":"good");
+      $("#qmsg").textContent=q>20?"⚠️ The unbounded queue keeps growing toward OOM.":blocked?"🚦 Queue full: backpressure paused the producer safely.":"Queue healthy.";
+    },260);
+  };
+  let strat="fixed";
+  root.querySelectorAll("#st button").forEach(b=>b.onclick=()=>{root.querySelectorAll("#st button").forEach(x=>x.className="");strat=b.dataset.v;b.className="on "+(strat==="jit"?"ok":strat==="fixed"?"bad":"")});
+  $("#rgo").onclick=()=>{
+    const useCb=$("#cb").checked,bins=Array(30).fill(0);
+    for(let c=0;c<200;c++){
+      if(useCb&&c>40)continue;
+      if(strat==="fixed"){for(let t=2;t<28;t+=4)bins[t]++}
+      else if(strat==="exp"){[2,4,8,16].forEach(t=>bins[t]++)}
+      else{[2,4,8,16].forEach(t=>{const j=Math.min(29,Math.floor(Math.random()*t)+2);bins[j]++})}
+    }
+    const peak=Math.max(...bins);
+    spark($("#rsp"),bins,{max:210,color:peak>120?"#dc2626":peak>60?"#f59e0b":"#16a34a"});
+    $("#rmsg").className="note "+(peak>120?"bad":peak>60?"warn":"good");
+    $("#rmsg").innerHTML=`Peak retries in one tick: <b>${peak}</b>. ${strat==="jit"?"Full jitter spread the traffic out smoothly.":useCb?"The circuit breaker shed most of the load.":"Synchronized retries hammered the recovering server."}`;
+  };
+};
+
+/* 15. Observability waterfall */
+SIMS.trace=(root,ctx)=>{
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">DB (ms)</span><input type="range" id="db" min="10" max="80" value="35" aria-label="DB latency"><b id="dbl"> 35ms</b><span class="lbl">AUTH (ms)</span><input type="range" id="au" min="10" max="100" value="40" aria-label="Auth latency"><b id="aul"> 40ms</b></div>
+  <div class="sim-controls"><label class="chk"><input type="checkbox" id="np" checked> N+1 queries (12 sequential)</label><label class="chk"><input type="checkbox" id="pa"> Parallelize auth + cache</label><button class="btn primary" id="go">▶ Send request</button></div>
+  <div class="wf" id="wf"></div><div class="logbox" id="lg">Send a request to stream JSON logs…</div>`;
+  const $=s=>root.querySelector(s);
+  $("#db").oninput=()=>{$("#dbl").textContent=" "+$("#db").value+"ms"};
+  $("#au").oninput=()=>{$("#aul").textContent=" "+$("#au").value+"ms"};
+  $("#go").onclick=()=>{
+    const db=+$("#db").value,au=+$("#au").value,n1=$("#np").checked,par=$("#pa").checked;
+    const rid="req-"+Math.random().toString(16).slice(2,6),spans=[];let t;
+    spans.push({n:"auth.verify",s:0,d:au,c:"#8b5cf6"});
+    spans.push({n:"cache.get",s:par?0:au,d:15,c:"#06b6d4"});
+    t=par?Math.max(au,15):au+15;
+    if(n1){for(let i=1;i<=12;i++){spans.push({n:"db.query #"+i,s:t,d:db,c:"#dc2626"});t+=db}}
+    else{spans.push({n:"db.query_many",s:t,d:Math.round(db*1.4),c:"#16a34a"});t+=Math.round(db*1.4)}
+    const tot=t;
+    $("#wf").innerHTML=spans.map(s=>`<div class="wf-row"><span>${s.n}</span><div class="wf-track"><div class="wf-bar" style="left:${s.s/tot*100}%;width:${Math.max(2,s.d/tot*100)}%;background:${s.c}"></div></div><span>${s.d}ms</span></div>`).join("")+`<div class="note ${tot>300?"bad":"good"}" style="margin-top:8px">Total: <b>${tot} ms</b> (${rid}). ${n1?"Twelve identical sequential queries is the N+1 signature.":"One batched query."}</div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll(".wf-bar").forEach(b=>b.classList.add("in"))));
+    $("#lg").textContent="";
+    spans.forEach((s,i)=>ctx.after(()=>{
+      $("#lg").textContent+=JSON.stringify({ts:Math.round(Date.now()/1000),level:s.d>60?"WARN":"INFO",request_id:rid,span:s.n,ms:s.d})+"\n";
+      $("#lg").scrollTop=1e5;
+    },i*110));
+  };
+  $("#go").click();
+};
+
+/* 16. Graceful shutdown */
+SIMS.deploy=(root,ctx)=>{
+  let mode="kill",busy=[];
+  root.innerHTML=`<div class="sim-controls"><span class="lbl">SHUTDOWN</span><div class="seg" id="dm"><button class="on bad" data-v="kill">Hard stop (SIGKILL)</button><button data-v="grace">Graceful drain (SIGTERM)</button></div><span class="lbl">IN-FLIGHT</span><input type="range" id="inf" min="3" max="10" value="6" aria-label="In-flight requests"><b id="infl"> 6</b><button class="btn primary" id="go">🚀 Trigger deploy</button></div>
+  <div class="slots" id="reqs"><span class="empty">No deploy yet.</span></div>
+  <div class="note" id="msg" aria-live="polite">Trigger a deploy to see what happens to in-flight requests.</div>
+  <div style="margin-top:12px"><div class="lbl">DOCKER BUILD TIME (ILLUSTRATIVE)</div>
+  <div class="barrow"><span>Naive (no cache)</span><div class="bar"><i style="background:#dc2626;width:95%"></i></div><span>142 s</span></div>
+  <div class="barrow"><span>Multi-stage + cache</span><div class="bar"><i style="background:#16a34a;width:14%"></i></div><span>18 s</span></div></div>`;
+  const $=s=>root.querySelector(s);
+  $("#inf").oninput=()=>{$("#infl").textContent=" "+$("#inf").value};
+  root.querySelectorAll("#dm button").forEach(b=>b.onclick=()=>{root.querySelectorAll("#dm button").forEach(x=>x.className="");mode=b.dataset.v;b.className="on "+(mode==="grace"?"ok":"bad")});
+  $("#go").onclick=()=>{
+    busy.forEach(i=>ctx.stop(i));busy=[];
+    const n=+$("#inf").value;
+    $("#reqs").innerHTML=Array.from({length:n},(_,i)=>`<div class="slot" id="rq${i}">Req #${i+1}: running</div>`).join("");
+    if(mode==="kill"){
+      $("#msg").className="note bad";$("#msg").textContent="💥 SIGKILL: every in-flight request is severed and returns HTTP 502.";
+      for(let i=0;i<n;i++)busy.push(ctx.after(()=>{const e=$("#rq"+i);e.className="slot miss";e.textContent=`Req #${i+1}: 502`},150));
+    }else{
+      $("#msg").className="note warn";$("#msg").textContent="🚦 SIGTERM: readiness=503 (no new traffic). Draining in-flight requests…";
+      for(let i=0;i<n;i++)busy.push(ctx.after(()=>{
+        const e=$("#rq"+i);e.className="slot hit";e.textContent=`Req #${i+1}: 200 OK`;
+        if(i===n-1){$("#msg").className="note good";$("#msg").textContent="✅ All in-flight requests drained. The pod exited 0 with zero dropped requests."}
+      },(i+1)*240));
+    }
+  };
+};
+
+/* ============ IN-BROWSER PYTHON (Pyodide, lazy-loaded) ============ */
+let pyodidePromise=null;
+function getPyodide(){
+  if(pyodidePromise)return pyodidePromise;
+  pyodidePromise=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    s.onload=async()=>{try{resolve(await window.loadPyodide())}catch(e){reject(e)}};
+    s.onerror=()=>reject(new Error("Could not download the Python runtime. Check your connection or try again."));
+    document.head.appendChild(s);
+  }).catch(e=>{pyodidePromise=null;throw e});
+  return pyodidePromise;
+}
+/* The page already runs an event loop, so top-level asyncio.run(x) becomes await x. */
+const browserize=code=>code.replace(/^asyncio\.run\((.+)\)\s*$/m,"await $1");
+async function runPython(code,out,btn){
+  btn.disabled=true;out.className="pyout busy";
+  out.textContent=pyodidePromise?"Running…":"Loading the Python runtime (about 10 MB, first run only)…";
+  try{
+    const py=await getPyodide();
+    out.textContent="Running…";
+    const buf=[];
+    py.setStdout({batched:s=>buf.push(s)});
+    py.setStderr({batched:s=>buf.push(s)});
+    await py.runPythonAsync(browserize(code));
+    out.className="pyout";out.textContent=buf.join("\n")||"(Finished with no printed output.)";
+  }catch(err){
+    out.className="pyout err";
+    out.textContent=String(err&&err.message?err.message:err).trim().split("\n").slice(-8).join("\n");
+  }finally{btn.disabled=false}
+}
+
+/* ============ CONFETTI ============ */
+function burstConfetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$id("confetti"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const cols=["#2563eb","#16a34a","#f59e0b","#dc2626","#8b5cf6"];
+  const ps=Array.from({length:90},()=>({x:c.width/2,y:c.height*0.4,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,s:4+Math.random()*5,col:cols[Math.floor(Math.random()*cols.length)],a:1}));
+  let f=0;(function step(){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.35;p.a-=0.013;x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.col;x.fillRect(p.x,p.y,p.s,p.s*1.5)});
+    if(++f<85)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+/* ============ STATE ============ */
+const VIEWS=["home","about","certificate"];
+const state={
+  view:"home",
+  completed:new Set(LS.get("py2scale16_done",[])),
+  solvedQs:new Set(LS.get("py2scale16_qs",[])),
+  xp:LS.get("py2scale16_xp",0),
+  filter:"",
+  bfMode:LS.get("py2scale_bf","fixed")
+};
+let simCtx=null;
+const NAV={prev:null,next:null};
+const TOTAL_Q=CHAPTERS.reduce((n,c)=>n+c.quiz.length,0);
+const TRACKS=[...new Set(CHAPTERS.map(c=>c.track))];
+
+function saveState(){
+  LS.set("py2scale16_done",[...state.completed]);
+  LS.set("py2scale16_qs",[...state.solvedQs]);
+  LS.set("py2scale16_xp",state.xp);
+}
+function parseHash(){
+  const h=location.hash.replace(/^#\/?/,"").split("/")[0];
+  if(CHAPTERS.some(c=>c.slug===h)||VIEWS.includes(h))return h;
+  return "home";
+}
+function go(target){
+  state.view=target;
+  const want=target==="home"?"#/":"#/"+target;
+  if(location.hash!==want)history.pushState(null,"",want);
+  $id("sidebar").classList.remove("open");$id("menuBtn").setAttribute("aria-expanded","false");
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+const chapterBySlug=s=>CHAPTERS.find(c=>c.slug===s);
+function readMinutes(ch){
+  const words=[ch.story,ch.analogy,ch.core,ch.production,ch.output,...ch.beats,...ch.gotchas,...ch.terms.map(t=>t[1])].join(" ").split(/\s+/).length;
+  return Math.max(8,Math.round(words/200+7));
+}
+function siteFoot(){
+  const links=[SITE.github&&`<a href="${esc(SITE.github)}" target="_blank" rel="noopener">Source on GitHub</a>`,SITE.linkedin&&`<a href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`,SITE.website&&`<a href="${esc(SITE.website)}" target="_blank" rel="noopener">Website</a>`].filter(Boolean).join(" · ");
+  return `<footer class="site-foot no-print"><span>© ${SITE.year} ${esc(SITE.author)} · Python to Scale v${esc(SITE.version)} · MIT License</span><span>${links||`<button class="link-btn" style="margin:0" data-route="about">About this project</button>`}</span></footer>`;
+}
+function initials(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"PY"}
+
+/* ============ SIDEBAR & NAV ============ */
+function renderSidebar(){
+  const nav=$id("sidebarNav"),q=state.filter.trim().toLowerCase();
+  nav.innerHTML=TRACKS.map(tr=>{
+    const items=CHAPTERS.filter(c=>c.track===tr&&(!q||c.title.toLowerCase().includes(q)||c.track.toLowerCase().includes(q)||c.terms.some(t=>t[0].toLowerCase().includes(q))));
+    if(!items.length)return"";
+    return`<div class="track-label">${tr}</div>`+items.map(c=>`<button class="nav-item ${c.slug===state.view?"active":""} ${state.completed.has(c.slug)?"done":""}" data-slug="${c.slug}" ${c.slug===state.view?'aria-current="page"':""}><span class="nav-dot"></span><span>${c.id}. ${c.title}</span></button>`).join("");
+  }).join("")||'<div class="empty" style="padding:8px">No chapters match.</div>';
+  nav.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>go(b.dataset.slug));
+  document.querySelectorAll(".side-links .btn").forEach(b=>b.classList.toggle("on",b.dataset.route===state.view));
+  $id("progressText").textContent=`${state.completed.size} / ${CHAPTERS.length}`;
+  $id("progressFill").style.width=`${(state.completed.size/CHAPTERS.length)*100}%`;
+  $id("xpText").textContent=`${state.xp} XP`;
+}
+function setNav(prev,next,nextLabel){
+  const p=$id("prevBtn"),n=$id("nextBtn");
+  NAV.prev=prev;NAV.next=next;
+  p.disabled=!prev;n.disabled=!next;n.textContent=nextLabel||"Next →";
+  p.onclick=()=>prev&&go(prev);n.onclick=()=>next&&go(next);
+  const dots=$id("stepDots");
+  dots.innerHTML=CHAPTERS.map(c=>`<button class="step-dot ${c.slug===state.view?"active":""} ${state.completed.has(c.slug)?"done":""}" title="${c.id}. ${esc(c.title)}" aria-label="Chapter ${c.id}: ${esc(c.title)}" data-slug="${c.slug}"></button>`).join("");
+  dots.querySelectorAll(".step-dot").forEach(d=>d.onclick=()=>go(d.dataset.slug));
+}
+function wireRoutes(host){host.querySelectorAll("[data-route]").forEach(b=>b.onclick=()=>go(b.dataset.route));host.querySelectorAll("[data-slug]").forEach(b=>{if(!b.classList.contains("nav-item")&&!b.classList.contains("step-dot"))b.onclick=()=>go(b.dataset.slug)})}
+
+/* ============ HOME ============ */
+const TERM_LINES=[
+  [">>> sys.getrefcount(payload)","3    # two strings still tie the balloon down"],
+  [">>> 99_999 in set(range(100_000))","True # one hash, one bucket"],
+  [">>> await asyncio.gather(*tasks)","[200, 200, 200]  # the barista never stood still"],
+  [">>> struct.unpack_from('!I H', view, 0)","(42, 3)  # zero bytes copied"],
+  [">>> normalize.cache_info()","CacheInfo(hits=5998, misses=2, maxsize=512)"]
+];
+function startTerm(el,ctx){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.innerHTML=TERM_LINES.slice(0,3).map(([c,o])=>`<div class="ln p">${esc(c)}</div><div class="ln o">${esc(o)}</div>`).join("");return}
+  let li=0,ci=0;const hist=[];
+  const step=()=>{
+    const [cmd,out]=TERM_LINES[li%TERM_LINES.length];
+    if(ci<=cmd.length){el.innerHTML=hist.join("")+`<div class="ln p">${esc(cmd.slice(0,ci))}<span class="cursor"></span></div>`;ci++;ctx.after(step,30)}
+    else{hist.push(`<div class="ln p">${esc(cmd)}</div><div class="ln o">${esc(out)}</div>`);if(hist.length>3)hist.shift();el.innerHTML=hist.join("")+'<div class="ln p"><span class="cursor"></span></div>';li++;ci=0;ctx.after(step,1500)}
+  };
+  step();
+}
+function renderHome(host){
+  const last=chapterBySlug(LS.get("py2scale_last",""));
+  const firstOpen=CHAPTERS.find(c=>!state.completed.has(c.slug));
+  const resume=last&&!state.completed.has(last.slug)?last:firstOpen;
+  const started=state.completed.size>0||state.xp>0;
+  const flow=[["📰","Field story"],["🎭","Analogy theatre"],["🧪","Live lab"],["🔍","Execution trace"],["⚖️","Broken vs fixed"],["🐍","Run Python"],["✅","Quiz + XP"]];
+  host.innerHTML=`<div class="chapter-enter">
+    <section class="hero">
+      <div>
+        <div class="kicker">Interactive engineering field guide · v${esc(SITE.version)}</div>
+        <h1>Python to <em>Scale</em></h1>
+        <p class="lead">Advanced Python explained through production incidents, plain-English analogies and live simulations. Sixteen chapters take you from CPython's memory model to zero-downtime deploys, with real Python running in your browser.</p>
+        <div class="cta-row">
+          ${started&&resume?`<button class="btn primary lg" data-slug="${resume.slug}">Continue · Ch ${resume.id}: ${esc(resume.title)}</button>`:`<button class="btn primary lg" data-slug="${CHAPTERS[0].slug}">Start chapter 1 →</button>`}
+          <button class="btn lg" id="homeCheat">📋 Cheat sheet</button>
+          ${state.completed.size===CHAPTERS.length?`<button class="btn good lg" data-route="certificate">🏆 View certificate</button>`:""}
+        </div>
+      </div>
+      <div class="term" aria-hidden="true"><div class="dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i></div><div id="termBody"></div></div>
+    </section>
+
+    <div class="stat-strip">
+      <div class="stat"><b>${CHAPTERS.length}</b><span>chapters</span></div>
+      <div class="stat"><b>${CHAPTERS.length}</b><span>live simulations</span></div>
+      <div class="stat"><b>${TOTAL_Q}</b><span>quiz questions</span></div>
+      <div class="stat"><b>${CHAPTERS.length}</b><span>runnable examples</span></div>
+      <div class="stat"><b>0</b><span>installs needed</span></div>
+    </div>
+
+    ${started?`<section class="card reveal"><div class="kicker">Your progress</div><div class="sim-controls" style="justify-content:space-between"><span><b>${state.completed.size}</b> of ${CHAPTERS.length} chapters mastered · <b>${state.xp}</b> XP</span><span class="lbl">${Math.round(state.completed.size/CHAPTERS.length*100)}%</span></div><div class="progress-bar"><i style="width:${state.completed.size/CHAPTERS.length*100}%"></i></div></section>`:""}
+
+    <section class="card reveal">
+      <div class="kicker">How every chapter works</div>
+      <h2>Seven layers, one concept</h2>
+      <p class="sim-desc">Each chapter teaches one idea several ways, so it sticks whether you think in stories, pictures or code.</p>
+      <div class="flow">${flow.map(([e,t])=>`<div><b>${e}</b>${t}</div>`).join("")}</div>
+    </section>
+
+    <section class="reveal" style="margin-bottom:22px">
+      <div class="kicker">Curriculum</div>
+      <h2 style="font-family:Newsreader,Georgia,serif;font-size:26px;margin-bottom:12px">Six tracks</h2>
+      <div class="track-grid">${TRACKS.map(tr=>{const chs=CHAPTERS.filter(c=>c.track===tr),done=chs.filter(c=>state.completed.has(c.slug)).length;
+        return`<div class="track-card"><div class="lbl">${esc(tr.split(" · ")[0])} · ${done}/${chs.length}</div><h3>${esc(tr.split(" · ")[1])}</h3>${chs.map(c=>`<button class="ch-link" data-slug="${c.slug}"><span>${c.id}. ${esc(c.title)}</span><span class="${state.completed.has(c.slug)?"ok":""}">${state.completed.has(c.slug)?"✓":"→"}</span></button>`).join("")}</div>`}).join("")}</div>
+    </section>
+
+    <section class="card reveal">
+      <div class="kicker">Built with</div>
+      <div class="chips"><span class="tag">Vanilla JavaScript</span><span class="tag">HTML &amp; CSS</span><span class="tag">Pyodide (CPython → WebAssembly)</span><span class="tag">Canvas</span><span class="tag">localStorage</span><span class="tag">Single file · no build step</span></div>
+      <div class="author" style="margin-top:16px"><div class="avatar">${esc(initials(SITE.author))}</div><div><b>${esc(SITE.author)}</b><div style="font-size:13px;color:var(--muted)">${esc(SITE.role)} · designed and built Python to Scale</div></div><button class="btn" data-route="about" style="margin-left:auto">About the project →</button></div>
+    </section>
+    ${siteFoot()}
+  </div>`;
+  startTerm($id("termBody"),simCtx);
+  $id("homeCheat").onclick=openCheat;
+  wireRoutes(host);
+  setNav(null,CHAPTERS[0].slug,started&&resume?"Continue →":"Start →");
+  if(started&&resume){NAV.next=resume.slug;$id("nextBtn").onclick=()=>go(resume.slug)}
+  document.title="Python to Scale — Interactive Advanced Python Engineering Guide";
+}
+
+/* ============ ABOUT ============ */
+function renderAbout(host){
+  host.innerHTML=`<div class="chapter-enter">
+    <div class="breadcrumb">About</div>
+    <h1 class="chapter-title">About Python to Scale</h1>
+    <p class="chapter-subtitle">An interactive learning product that explains advanced Python engineering through real incidents, analogies and hands-on simulations.</p>
+
+    <section class="card reveal"><div class="kicker">The problem</div><h2>Advanced Python is hard to see</h2>
+      <p class="mental">Reference counts, the GIL, event loops and buffer copies are invisible in normal code. Most material explains them in prose or slides, which makes it hard to build intuition. Python to Scale makes each mechanism visible: you change a parameter and watch memory, latency or throughput respond.</p></section>
+
+    <section class="card reveal"><div class="kicker">What's inside</div>
+      <div class="stats"><div class="stat"><b>${CHAPTERS.length}</b><span>chapters in ${TRACKS.length} tracks</span></div><div class="stat"><b>${CHAPTERS.length}</b><span>bespoke simulations</span></div><div class="stat"><b>${TOTAL_Q}</b><span>graded questions</span></div><div class="stat"><b>${CHAPTERS.length}</b><span>editable Python examples</span></div></div>
+      <ul class="list" style="margin-top:10px">${TRACKS.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>
+
+    <section class="card reveal"><div class="kicker">Engineering decisions</div><h2>How it's built</h2>
+      <ul class="list">
+        <li><b>Single self-contained file.</b> No framework, bundler or server, so it deploys anywhere static files can be hosted and opens straight from disk.</li>
+        <li><b>Data-driven content.</b> Every chapter is one object in a <code>CHAPTERS</code> array; the page template renders all sixteen, so adding a chapter needs no new layout code.</li>
+        <li><b>Simulation registry with lifecycle control.</b> Each lab registers in a <code>SIMS</code> map and receives a context that owns its timers. Leaving a chapter disposes them, so no animation leaks into the next page.</li>
+        <li><b>Real Python, loaded on demand.</b> Pyodide (CPython compiled to WebAssembly) downloads only when a reader first presses Run, keeping the first page load small. Failed downloads can be retried.</li>
+        <li><b>Hash router.</b> Every chapter has a shareable URL, and the browser back button works.</li>
+        <li><b>Local persistence.</b> Progress, XP, theme and certificate name are stored in <code>localStorage</code>, wrapped in try/catch so private browsing still works.</li>
+        <li><b>Accessible by default.</b> Keyboard navigation, visible focus, live regions for feedback, reduced-motion support, dark mode and touch-sized controls on phones.</li>
+      </ul></section>
+
+    <section class="card reveal"><div class="kicker">Accuracy note</div>
+      <p class="note warn">The simulations are teaching models. They show the shape of each behavior (who waits, what is copied, what grows) rather than benchmark numbers. Figures in the stories and impact bars are illustrative. Measure real workloads with the profiling tools in Chapter 12.</p></section>
+
+    <section class="card reveal"><div class="kicker">Author</div>
+      <div class="author"><div class="avatar">${esc(initials(SITE.author))}</div><div><b>${esc(SITE.author)}</b><div style="font-size:13px;color:var(--muted)">${esc(SITE.role)}</div></div></div>
+      <div class="cta-row" style="margin-top:14px">${SITE.github?`<a class="btn" href="${esc(SITE.github)}" target="_blank" rel="noopener">GitHub</a>`:""}${SITE.linkedin?`<a class="btn" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:""}${SITE.website?`<a class="btn" href="${esc(SITE.website)}" target="_blank" rel="noopener">Website</a>`:""}<button class="btn primary" data-slug="${CHAPTERS[0].slug}">Start learning →</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px">Released under the MIT License. Version ${esc(SITE.version)}.</p></section>
+    ${siteFoot()}
+  </div>`;
+  wireRoutes(host);
+  setNav("home",CHAPTERS[0].slug,"Start →");
+  document.title="About · Python to Scale";
+}
+
+/* ============ CERTIFICATE ============ */
+function certId(name,date){let h=2166136261;for(const ch of name+"|"+date){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return"PTS-"+(h>>>0).toString(36).toUpperCase().padStart(7,"0")}
+function renderCert(host){
+  const done=state.completed.size,total=CHAPTERS.length;
+  if(done<total){
+    const left=CHAPTERS.filter(c=>!state.completed.has(c.slug));
+    host.innerHTML=`<div class="chapter-enter">
+      <div class="breadcrumb">Certificate</div>
+      <h1 class="chapter-title">🏆 Certificate of Completion</h1>
+      <p class="chapter-subtitle">Answer every quiz question in all ${total} chapters to unlock a printable certificate.</p>
+      <section class="card"><div class="sim-controls" style="justify-content:space-between"><b>${done} of ${total} chapters mastered</b><span class="lbl">${Math.round(done/total*100)}%</span></div><div class="progress-bar"><i style="width:${done/total*100}%"></i></div>
+        <h3>Still to go</h3>${left.map(c=>`<button class="ch-link" data-slug="${c.slug}"><span>${c.id}. ${esc(c.title)}</span><span>→</span></button>`).join("")}</section>
+      ${siteFoot()}</div>`;
+    wireRoutes(host);setNav(CHAPTERS[total-1].slug,left[0].slug,"Next open →");
+    document.title="Certificate · Python to Scale";return;
+  }
+  let date=LS.get("py2scale_done_date","");if(!date){date=new Date().toISOString().slice(0,10);LS.set("py2scale_done_date",date)}
+  const pretty=new Date(date+"T12:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+  const name=LS.get("py2scale_name","");
+  host.innerHTML=`<div class="chapter-enter">
+    <div class="sim-controls no-print" style="justify-content:space-between">
+      <label class="chk" style="flex:1;min-width:220px">Your name <input class="search-input" id="certName" value="${esc(name)}" placeholder="Type your name" style="max-width:320px"></label>
+      <button class="btn primary" id="printCert">🖨 Print / Save as PDF</button>
+    </div>
+    <section class="cert">
+      <div class="seal">🏆</div>
+      <div class="kicker" style="margin-top:6px">Certificate of completion</div>
+      <h1>Python to Scale</h1>
+      <p style="color:var(--muted)">This certifies that</p>
+      <div class="who" id="certWho">${esc(name||"Your Name")}</div>
+      <p style="max-width:56ch;margin:6px auto 0">completed all ${total} chapters and ${TOTAL_Q} assessment questions of the interactive advanced Python engineering guide, covering CPython internals, concurrency, performance, safety and production reliability.</p>
+      <div class="stats" style="max-width:560px;margin:22px auto 0"><div class="stat"><b>${total}/${total}</b><span>chapters</span></div><div class="stat"><b>${state.xp}</b><span>XP earned</span></div><div class="stat"><b>${esc(pretty)}</b><span>completed</span></div></div>
+      <p class="lbl" style="margin-top:18px" id="certIdLbl">ID ${certId(name,date)}</p>
+    </section>
+    ${siteFoot()}</div>`;
+  const inp=$id("certName");
+  inp.oninput=()=>{const v=inp.value.trim();LS.set("py2scale_name",v);$id("certWho").textContent=v||"Your Name";$id("certIdLbl").textContent="ID "+certId(v,date)};
+  $id("printCert").onclick=()=>window.print();
+  wireRoutes(host);setNav(CHAPTERS[total-1].slug,null);
+  document.title="Certificate · Python to Scale";
+}
+
+/* ============ CHAPTER ============ */
+function renderChapter(host,ch){
+  const idx=CHAPTERS.indexOf(ch),nextCh=CHAPTERS[idx+1];
+  LS.set("py2scale_last",ch.slug);
+  host.innerHTML=`<div class="chapter-enter">
+    <div class="breadcrumb">${esc(ch.track)} · Chapter ${ch.id} of ${CHAPTERS.length}</div>
+    <h1 class="chapter-title">${esc(ch.title)}</h1>
+    <p class="chapter-subtitle">${md(ch.subtitle)}</p>
+    <div class="meta-row"><span class="tag">⏱ ≈ ${readMinutes(ch)} min</span><span class="tag">🧪 Live lab</span><span class="tag">🐍 Runnable Python</span><span class="tag">✅ ${ch.quiz.length} questions</span>${state.completed.has(ch.slug)?'<span class="tag ok">✓ Mastered</span>':""}</div>
+
+    <section class="card reveal">
+      <div class="kicker">Field report · background story</div>
+      <p class="story-text">${md(ch.story)}</p>
+      <div class="theatre">
+        <div class="head"><strong>Think of it like…</strong> ${md(ch.analogy)}</div>
+        <div class="stage" id="tStage">${ch.scene.map((e,i)=>`<span class="actor ${i===0?"on":""}" data-i="${i}" aria-hidden="true">${e}</span>`).join("")}</div>
+        <ul class="beats" id="tBeats">${ch.beats.map((b,i)=>`<li class="${i===0?"on":""}" data-i="${i}" tabindex="0">${i+1}. ${md(b)}</li>`).join("")}</ul>
+      </div>
+      <div style="margin-top:16px">
+        <div class="kicker">Before you dive in · key terms</div>
+        <div class="glossary-grid">${ch.terms.map(([t,d])=>`<div class="glossary-item"><strong>${esc(t)}</strong>${md(d)}</div>`).join("")}</div>
+      </div>
+    </section>
+
+    <section class="card sim reveal">
+      <div class="kicker">Interactive lab · chapter ${ch.id}</div>
+      <h2>${esc(ch.simTitle)}</h2>
+      <p class="sim-desc">${md(ch.simDesc)}</p>
+      <div id="simRoot"></div>
+    </section>
+
+    <section class="card reveal">
+      <div class="kicker">Under the hood</div>
+      <h2>The mental model &amp; execution trace</h2>
+      <p class="mental">${md(ch.core)}</p>
+      <div class="trace-grid">${ch.trace.map((s,i)=>`<div class="trace-stage ${i===0?"active":""}"><b>STEP 0${i+1}</b><strong>${esc(s[0])}</strong><span>${esc(s[1])}<br>${esc(s[2])}</span></div>`).join("")}</div>
+      <div class="sim-controls"><button class="btn primary" id="trPlay">▶ Play trace</button><button class="btn" id="trNext">Next step →</button><button class="btn ghost" id="trReset">Reset</button><span class="lbl" id="trLbl">Step 1 of ${ch.trace.length}</span></div>
+      <div class="trace-prog"><i id="trProg"></i></div>
+    </section>
+
+    <section class="card reveal">
+      <div class="kicker">Production pattern comparison</div>
+      <div class="sim-controls" style="justify-content:space-between;margin-top:0">
+        <h2>Broken vs production fix</h2>
+        <div class="seg" id="bfSeg" role="tablist"><button data-v="broken">🔴 Broken</button><button data-v="fixed">🟢 Fixed</button><button data-v="side">Side by side</button></div>
+      </div>
+      <div class="bf-grid" id="bfBody"></div>
+      <div class="impact">
+        <div class="lbl">${esc(ch.impact.label.toUpperCase())}</div>
+        <div class="barrow"><span>🔴 Broken</span><div class="bar"><i id="ibB" style="background:#dc2626"></i></div><span>${esc(ch.impact.bt)}</span></div>
+        <div class="barrow"><span>🟢 Fixed</span><div class="bar"><i id="ibF" style="background:#16a34a"></i></div><span>${esc(ch.impact.ft)}</span></div>
+      </div>
+    </section>
+
+    <section class="card reveal">
+      <div class="kicker">Live Python playground</div>
+      <h2>${esc(ch.exampleTitle)}</h2>
+      <textarea class="pyedit" id="pyCode" rows="${Math.min(22,ch.code.split("\n").length+1)}" spellcheck="false" aria-label="Python code editor">${esc(ch.code)}</textarea>
+      <div class="sim-controls"><button class="btn primary" id="pyRun">▶ Run in browser</button><button class="btn" id="pyCopy">Copy</button><button class="btn ghost" id="pyReset">Reset code</button><span class="lbl">Ctrl/⌘ + Enter runs</span></div>
+      <pre class="pyout" id="pyOut" aria-live="polite">Press ▶ Run to execute real Python here, or edit the code first.</pre>
+      <div class="note" style="margin-top:10px"><strong>Expected behavior.</strong> ${md(ch.output)}</div>
+    </section>
+
+    <section class="card reveal">
+      <div class="kicker">Production engineering perspective</div>
+      <p class="note">${md(ch.production)}</p>
+      <div class="dmatrix">
+        <div class="dbox use"><h4>✅ Use when</h4><ul>${ch.useWhen.map(x=>`<li>${md(x)}</li>`).join("")}</ul></div>
+        <div class="dbox avoid"><h4>⛔ Avoid when</h4><ul>${ch.avoidWhen.map(x=>`<li>${md(x)}</li>`).join("")}</ul></div>
+      </div>
+      <h3>Production gotchas</h3>
+      <ul class="list">${ch.gotchas.map(g=>`<li>${md(g)}</li>`).join("")}</ul>
+    </section>
+
+    <section class="card reveal">
+      <div class="kicker">Comprehension check · +25 XP each</div>
+      <h2>Verify your understanding</h2>
+      <div id="quizHost"></div>
+    </section>
+
+    <section class="card reveal next-card">
+      ${nextCh?`<div><div class="kicker">Up next · chapter ${nextCh.id}</div><b style="font-family:Newsreader,Georgia,serif;font-size:20px">${esc(nextCh.title)}</b><div style="font-size:13px;color:var(--muted)">${md(nextCh.subtitle)}</div></div><button class="btn primary lg" data-slug="${nextCh.slug}">Continue →</button>`
+      :`<div><div class="kicker">Finish line</div><b style="font-family:Newsreader,Georgia,serif;font-size:20px">That was the last chapter</b><div style="font-size:13px;color:var(--muted)">Master every chapter to unlock your printable certificate.</div></div><button class="btn primary lg" data-route="certificate">🏆 Certificate</button>`}
+    </section>
+    ${siteFoot()}
+  </div>`;
+
+  /* Analogy theatre */
+  let beat=0,beatTimer=null;
+  const setBeat=i=>{beat=i;host.querySelectorAll("#tStage .actor").forEach((a,k)=>a.classList.toggle("on",k===i));host.querySelectorAll("#tBeats li").forEach((b,k)=>b.classList.toggle("on",k===i))};
+  const startBeats=()=>{if(beatTimer)simCtx.stop(beatTimer);beatTimer=simCtx.every(()=>setBeat((beat+1)%ch.beats.length),3200)};
+  host.querySelectorAll("#tStage .actor, #tBeats li").forEach(el=>{el.onclick=()=>{setBeat(+el.dataset.i);startBeats()};el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}}});
+  startBeats();
+
+  /* Simulation */
+  if(SIMS[ch.sim])SIMS[ch.sim]($id("simRoot"),simCtx);
+
+  /* Trace */
+  let tr=0,trTimer=null;const stages=[...host.querySelectorAll(".trace-stage")],N=stages.length;
+  const updTrace=()=>{stages.forEach((el,i)=>{el.classList.toggle("active",i===tr);el.classList.toggle("done",i<tr)});$id("trLbl").textContent=`Step ${tr+1} of ${N}`;$id("trProg").style.width=`${((tr+1)/N)*100}%`};
+  const stopTrace=()=>{if(trTimer){simCtx.stop(trTimer);trTimer=null}$id("trPlay").textContent="▶ Play trace"};
+  $id("trNext").onclick=()=>{tr=(tr+1)%N;updTrace()};
+  $id("trReset").onclick=()=>{stopTrace();tr=0;updTrace()};
+  $id("trPlay").onclick=()=>{
+    if(trTimer){stopTrace();return}
+    if(tr===N-1){tr=0;updTrace()}
+    $id("trPlay").textContent="Ⅱ Pause";
+    trTimer=simCtx.every(()=>{if(tr===N-1){stopTrace();return}tr++;updTrace()},1100);
+  };
+  updTrace();
+
+  /* Broken vs fixed */
+  function drawBF(){
+    const m=state.bfMode,b=$id("bfBody");
+    b.className="bf-grid "+(m==="side"?"side":"");
+    const box=(kind,d)=>`<div class="bf-box ${kind==="bad"?"bad":"good"}"><div class="kicker" style="color:var(--${kind==="bad"?"red":"green"}-ink)">${kind==="bad"?"🔴 Broken pattern":"🟢 Production fix"}</div><pre class="code">${esc(d.code)}</pre><p style="font-size:13px;margin-top:8px;color:var(--${kind==="bad"?"red":"green"}-ink)">${md(d.why)}</p></div>`;
+    b.innerHTML=m==="broken"?box("bad",ch.broken):m==="fixed"?box("good",ch.fixed):box("bad",ch.broken)+box("good",ch.fixed);
+    host.querySelectorAll("#bfSeg button").forEach(x=>{const on=x.dataset.v===m;x.className=on?"on "+(m==="broken"?"bad":m==="fixed"?"ok":""):"";x.setAttribute("aria-selected",on)});
+  }
+  host.querySelectorAll("#bfSeg button").forEach(btn=>btn.onclick=()=>{state.bfMode=btn.dataset.v;LS.set("py2scale_bf",state.bfMode);drawBF()});
+  drawBF();
+  simCtx.after(()=>{$id("ibB").style.width=ch.impact.b+"%";$id("ibF").style.width=Math.max(2,ch.impact.f)+"%"},250);
+
+  /* Playground */
+  const code=$id("pyCode"),out=$id("pyOut"),run=$id("pyRun");
+  run.onclick=()=>runPython(code.value,out,run);
+  $id("pyCopy").onclick=e=>copyText(code.value,e.currentTarget);
+  $id("pyReset").onclick=()=>{code.value=ch.code;out.className="pyout";out.textContent="Code reset to the chapter example."};
+  code.addEventListener("keydown",e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();run.click()}
+    else if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const s=code.selectionStart;code.value=code.value.slice(0,s)+"    "+code.value.slice(code.selectionEnd);code.selectionStart=code.selectionEnd=s+4}
+  });
+
+  /* Quiz */
+  const qHost=$id("quizHost");
+  qHost.innerHTML=ch.quiz.map((q,qi)=>`<div style="margin-bottom:16px" role="group" aria-label="Question ${qi+1}">
+      <div class="quiz-q">${qi+1}. ${md(q.q)} ${state.solvedQs.has(ch.slug+":"+qi)?'<span class="tag ok" style="margin-left:6px">✓</span>':""}</div>
+      ${q.options.map((opt,oi)=>`<button class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${md(opt)}</button>`).join("")}
+      <div id="qexp${qi}" aria-live="polite"></div></div>`).join("");
+  qHost.querySelectorAll(".quiz-opt").forEach(btn=>btn.onclick=()=>{
+    const qi=+btn.dataset.qi,oi=+btn.dataset.oi,q=ch.quiz[qi],ok=oi===q.answer;
+    qHost.querySelectorAll(`[data-qi="${qi}"]`).forEach(b=>{b.classList.remove("correct","wrong");const bi=+b.dataset.oi;if(bi===q.answer)b.classList.add("correct");else if(bi===oi)b.classList.add("wrong")});
+    const key=ch.slug+":"+qi,fresh=ok&&!state.solvedQs.has(key);
+    $id("qexp"+qi).innerHTML=`<div class="quiz-exp"><strong>${ok?(fresh?"Correct! +25 XP.":"Correct."):"Not quite."}</strong> ${md(q.exp)}</div>`;
+    if(fresh){
+      state.solvedQs.add(key);state.xp+=25;toast("+25 XP");
+      if(ch.quiz.every((_,k)=>state.solvedQs.has(ch.slug+":"+k))&&!state.completed.has(ch.slug)){
+        state.completed.add(ch.slug);burstConfetti();
+        if(state.completed.size===CHAPTERS.length){LS.set("py2scale_done_date",new Date().toISOString().slice(0,10));toast("🏆 All chapters mastered. Your certificate is unlocked!")}
+        else toast(`Chapter ${ch.id} mastered 🎉`);
+      }
+      saveState();renderSidebar();setChapterNav(idx);
+    }
+  });
+
+  wireRoutes(host);
+  setChapterNav(idx);
+  document.title=`${ch.title} · Python to Scale`;
+}
+function setChapterNav(idx){
+  setNav(idx>0?CHAPTERS[idx-1].slug:"home",idx<CHAPTERS.length-1?CHAPTERS[idx+1].slug:"certificate",idx<CHAPTERS.length-1?"Next →":"🏆 Finish");
+}
+
+/* ============ RENDER ============ */
+let revealObs=null;
+function render(){
+  if(simCtx)simCtx.dispose();
+  simCtx=makeCtx();
+  if(revealObs)revealObs.disconnect();
+  renderSidebar();
+  const host=$id("mainContent"),v=state.view;
+  if(v==="home")renderHome(host);
+  else if(v==="about")renderAbout(host);
+  else if(v==="certificate")renderCert(host);
+  else{const ch=chapterBySlug(v);if(ch)renderChapter(host,ch);else{state.view="home";renderHome(host)}}
+  renderSidebar();
+  if("IntersectionObserver" in window){
+    revealObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");revealObs.unobserve(e.target)}}),{threshold:0.06});
+    host.querySelectorAll(".reveal").forEach(el=>revealObs.observe(el));
+  }else host.querySelectorAll(".reveal").forEach(el=>el.classList.add("in"));
+}
+
+/* ============ GLOBAL EVENTS ============ */
+function setTheme(t){document.documentElement.dataset.theme=t;LS.set("py2scale_theme",t);$id("themeBtn").textContent=t==="dark"?"☀️":"🌙"}
+setTheme(LS.get("py2scale_theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"paper"));
+$id("themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"paper":"dark");
+$id("menuBtn").onclick=()=>{const open=$id("sidebar").classList.toggle("open");$id("menuBtn").setAttribute("aria-expanded",open)};
+$id("brandBtn").onclick=()=>go("home");
+document.querySelectorAll(".side-links .btn").forEach(b=>b.onclick=()=>go(b.dataset.route));
+$id("searchBox").addEventListener("input",e=>{state.filter=e.target.value;renderSidebar()});
+$id("skipBtn").onclick=()=>$id("mainContent").focus();
+$id("resetProgBtn").onclick=()=>{
+  if(!confirm("Reset all progress, XP and your certificate?"))return;
+  state.completed.clear();state.solvedQs.clear();state.xp=0;saveState();
+  LS.set("py2scale_done_date","");LS.set("py2scale_last","");render();toast("Progress reset");
+};
+const cheatModal=$id("cheatModal");let lastFocus=null;
+function openCheat(){lastFocus=document.activeElement;cheatModal.classList.add("open");$id("closeCheat").focus()}
+function closeCheat(){cheatModal.classList.remove("open");if(lastFocus)lastFocus.focus()}
+$id("cheatBtn").onclick=openCheat;$id("closeCheat").onclick=closeCheat;
+cheatModal.onclick=e=>{if(e.target===cheatModal)closeCheat()};
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&cheatModal.classList.contains("open")){closeCheat();return}
+  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)||cheatModal.classList.contains("open"))return;
+  if(e.key==="ArrowRight"&&NAV.next)go(NAV.next);
+  if(e.key==="ArrowLeft"&&NAV.prev)go(NAV.prev);
+});
+window.addEventListener("scroll",()=>{
+  const max=document.documentElement.scrollHeight-innerHeight;
+  $id("readProgress").style.width=`${max>0?(scrollY/max)*100:0}%`;
+},{passive:true});
+window.addEventListener("popstate",()=>{const v=parseHash();if(v!==state.view){state.view=v;render()}});
+window.addEventListener("hashchange",()=>{const v=parseHash();if(v!==state.view){state.view=v;render()}});
+
+state.view=parseHash();
+render();
+</script>
+</body>
+</html>
