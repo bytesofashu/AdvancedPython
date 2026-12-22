@@ -315,6 +315,15 @@ canvas.sp{width:100%;height:70px;display:block;margin-top:8px;border:1px solid v
 .modal-back.open{display:flex}
 .modal{background:var(--bg);color:var(--ink);border:1px solid var(--border2);border-radius:18px;max-width:860px;width:100%;max-height:86vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .modal h3{margin:14px 0 6px;font-size:15px}
+.cheat-tools{margin-bottom:6px}
+.cheat-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cheat-sec{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.cheat-sec h3{font-size:17px;outline-offset:4px;scroll-margin-top:12px}
+.cheat-sec p,.cheat-sec .list{margin:10px 0;font-size:13.5px}
+.cheat-sec .table-wrap{margin:8px 0}
+.cheat-links{display:flex;flex-wrap:wrap;gap:4px 16px}
+.cheat-links .link-btn,.cheat-links .link-btn:hover{font-size:13px;color:var(--accent);min-height:36px}
+.modal [hidden]{display:none!important}
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px}
 .table-wrap{overflow-x:auto}
 .ctable{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 14px;min-width:560px}
@@ -440,30 +449,295 @@ canvas.sp{width:100%;height:70px;display:block;margin-top:8px;border:1px solid v
       </div>
       <button class="btn" id="closeCheat">✕ Close</button>
     </div>
-    <h3>1. Big-O complexity (CPython)</h3>
-    <div class="table-wrap"><table class="ctable">
-      <tr><th>Structure</th><th>Lookup <code>x in s</code></th><th>Append / push</th><th>Pop front</th><th>Best used for</th></tr>
-      <tr><td><code>list</code></td><td>O(n)</td><td>O(1) amortized</td><td>O(n)</td><td>Ordered sequences, indexing, sorting</td></tr>
-      <tr><td><code>set</code> / <code>dict</code></td><td>O(1) avg</td><td>O(1) avg</td><td>—</td><td>Membership tests, deduplication, maps</td></tr>
-      <tr><td><code>deque</code></td><td>O(n)</td><td>O(1) both ends</td><td>O(1)</td><td>Queues, sliding windows (<code>maxlen</code>)</td></tr>
-      <tr><td><code>heapq</code></td><td>O(n)</td><td>O(log n)</td><td>O(log n) min</td><td>Priority queues, top-K streams</td></tr>
-      <tr><td><code>bisect</code></td><td>O(log n)</td><td>O(n) insert</td><td>—</td><td>Static sorted ranges and thresholds</td></tr>
-    </table></div>
-    <h3>2. Concurrency decision tree</h3>
-    <div class="table-wrap"><table class="ctable">
-      <tr><th>Workload</th><th>Tool</th><th>Why</th></tr>
-      <tr><td>High-concurrency network I/O</td><td><code>asyncio</code> + <code>httpx</code> / <code>aiohttp</code></td><td>Single-thread cooperative loop, tiny memory per task</td></tr>
-      <tr><td>Blocking I/O without an async driver</td><td><code>ThreadPoolExecutor</code> / <code>asyncio.to_thread</code></td><td>Blocking OS calls release the GIL</td></tr>
-      <tr><td>Pure-Python CPU-bound work</td><td><code>ProcessPoolExecutor</code> (or 3.13t)</td><td>Escapes the GIL across cores; batch with <code>chunksize</code></td></tr>
-      <tr><td>Large numeric / columnar arrays</td><td>NumPy / Polars / Rust (PyO3)</td><td>Vectorized native loops release the GIL</td></tr>
-    </table></div>
-    <h3>3. Production checklist</h3>
-    <ul class="list">
-      <li><strong>Memory:</strong> snapshot with <code>tracemalloc</code>, bound caches (<code>maxsize</code>), use <code>__slots__</code> for millions of records, break cycles with <code>weakref</code>.</li>
-      <li><strong>Resources:</strong> always use <code>with</code> / <code>async with</code>; put cleanup in <code>finally</code> inside <code>@contextmanager</code>.</li>
-      <li><strong>Resilience:</strong> timeouts on every network call, bounded queues, retry only idempotent calls with exponential backoff and full jitter.</li>
-      <li><strong>Delivery:</strong> handle <code>SIGTERM</code> to flip readiness and drain in-flight requests; use exec-form <code>CMD</code> and multi-stage Docker builds.</li>
-    </ul>
+    <div class="cheat-tools">
+      <input class="search-input" id="cheatSearch" type="search" placeholder="Filter, e.g. timeout, GIL, cache" aria-label="Filter the cheat sheet">
+      <div class="cheat-nav"><button class="btn" data-cheat="1">Big-O</button><button class="btn" data-cheat="2">Memory</button><button class="btn" data-cheat="3">Data model</button><button class="btn" data-cheat="4">Bytecode</button><button class="btn" data-cheat="5">Generators</button><button class="btn" data-cheat="6">Concurrency</button><button class="btn" data-cheat="7">asyncio</button><button class="btn" data-cheat="8">Decorators</button><button class="btn" data-cheat="9">Typing</button><button class="btn" data-cheat="10">Performance</button><button class="btn" data-cheat="11">Resilience</button><button class="btn" data-cheat="12">Observability</button><button class="btn" data-cheat="13">Delivery</button><button class="btn" data-cheat="14">Gotchas</button><button class="btn" data-cheat="15">Checklist</button></div>
+    </div>
+    <p id="cheatEmpty" role="status" hidden>Nothing matches. Try a shorter word.</p>
+    <section class="cheat-sec" id="cheat-1">
+      <h3 tabindex="-1">1. Big-O complexity (CPython)</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Structure</th><th>Lookup <code>x in s</code></th><th>Append / push</th><th>Pop front</th><th>Best used for</th></tr>
+        <tr><td><code>list</code></td><td>O(n)</td><td>O(1) amortized</td><td>O(n)</td><td>Ordered sequences, indexing, sorting</td></tr>
+        <tr><td><code>tuple</code></td><td>O(n)</td><td>—</td><td>—</td><td>Fixed records, dict keys (if the contents are hashable)</td></tr>
+        <tr><td><code>set</code> / <code>dict</code></td><td>O(1) avg</td><td>O(1) avg</td><td>—</td><td>Membership tests, deduplication, maps</td></tr>
+        <tr><td><code>deque</code></td><td>O(n)</td><td>O(1) both ends</td><td>O(1)</td><td>Queues, sliding windows (<code>maxlen</code>)</td></tr>
+        <tr><td><code>heapq</code></td><td>O(n)</td><td>O(log n)</td><td>O(log n) min</td><td>Priority queues, top-K streams</td></tr>
+        <tr><td><code>bisect</code></td><td>O(log n)</td><td>O(n) insert</td><td>—</td><td>Static sorted ranges and thresholds</td></tr>
+      </table></div>
+      <ul class="list">
+        <li><strong>Sorting:</strong> O(n log n), and close to O(n) when the data is already mostly sorted.</li>
+        <li><strong>Building a heap:</strong> <code>heapify</code> is O(n), which beats n separate pushes.</li>
+        <li><strong>Joining strings:</strong> use <code>''.join(parts)</code>. Repeated <code>+=</code> can copy the text each time.</li>
+        <li><strong>Hidden cost:</strong> <code>x in a_list</code> inside a loop is O(n²). Convert to a <code>set</code> once, before the loop.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="data-structures">Chapter 3 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-2">
+      <h3 tabindex="-1">2. Memory and object lifetimes</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+        <tr><td>Memory climbs and never drops</td><td>Unbounded cache, global list or stored payload</td><td>Set <code>maxsize</code>, evict, or keep a small summary</td></tr>
+        <tr><td>Memory drops only after <code>gc.collect()</code></td><td>Reference cycles</td><td>Break the cycle with <code>weakref</code></td></tr>
+        <tr><td>Millions of small objects</td><td>A <code>__dict__</code> on every instance</td><td><code>__slots__</code> or <code>@dataclass(slots=True)</code></td></tr>
+        <tr><td>Large files exhaust RAM</td><td><code>read()</code> or <code>readlines()</code></td><td>Iterate over the file or use a generator</td></tr>
+      </table></div>
+      <pre class="code">import tracemalloc
+
+tracemalloc.start()
+before = tracemalloc.take_snapshot()
+data = [str(i) for i in range(50_000)]      # the suspect code
+after = tracemalloc.take_snapshot()
+for stat in after.compare_to(before, "lineno")[:5]:
+    print(stat)                             # biggest growth first</pre>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="memory-model">Chapter 1 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-3">
+      <h3 tabindex="-1">3. Attribute lookup and the data model</h3>
+      <p><code>obj.x</code> is resolved in this order:</p>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Step</th><th>Where Python looks</th><th>Example</th></tr>
+        <tr><td>1</td><td>Data descriptor on the class (has <code>__set__</code> or <code>__delete__</code>)</td><td><code>property</code>, a validated field</td></tr>
+        <tr><td>2</td><td>The instance <code>__dict__</code></td><td><code>self.x = 1</code></td></tr>
+        <tr><td>3</td><td>Non-data descriptor or plain class attribute</td><td>Methods, <code>cached_property</code>, class constants</td></tr>
+        <tr><td>4</td><td><code>__getattr__</code>, only if everything above fails</td><td>Proxies, lazy loading</td></tr>
+      </table></div>
+      <ul class="list">
+        <li>Define <code>__eq__</code> without <code>__hash__</code> and instances become unhashable.</li>
+        <li><code>__repr__</code> is for developers and <code>__str__</code> is for users. Write <code>__repr__</code> first.</li>
+        <li>Try <code>__init_subclass__</code> or a class decorator before writing a metaclass.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="descriptors">Chapter 2 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-4">
+      <h3 tabindex="-1">4. Interpreter speed</h3>
+      <ul class="list">
+        <li><strong>Inspect it:</strong> <code>dis.dis(fn)</code> shows the bytecode. Add <code>adaptive=True</code> (3.11+) to see specialized instructions.</li>
+        <li><strong>Local names are fastest:</strong> <code>LOAD_FAST</code> reads an array slot, while globals need a dictionary lookup or an inline cache.</li>
+        <li><strong>Keep hot loops type-stable:</strong> mixing <code>int</code> and <code>float</code> in one spot can undo specialization.</li>
+        <li><strong>Measure first:</strong> an algorithm change nearly always beats a bytecode trick.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="bytecode-specialization">Chapter 4 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-5">
+      <h3 tabindex="-1">5. Generators and streaming</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Need</th><th>Use</th><th>Note</th></tr>
+        <tr><td>Stream a large file</td><td><code>for line in f</code></td><td>Constant memory if lines are a reasonable size</td></tr>
+        <tr><td>Delegate to another generator</td><td><code>yield from inner()</code></td><td>Also passes on <code>send</code>, <code>throw</code> and the return value</td></tr>
+        <tr><td>Process in chunks</td><td><code>itertools.batched(it, n)</code></td><td>3.12+; use <code>islice</code> on older versions</td></tr>
+        <tr><td>Take the first n items</td><td><code>itertools.islice(it, n)</code></td><td>Works on infinite streams</td></tr>
+        <tr><td>Flatten one level</td><td><code>itertools.chain.from_iterable(x)</code></td><td>Lazy, no temporary list</td></tr>
+      </table></div>
+      <ul class="list">
+        <li>A generator runs once. Looping over it a second time silently gives nothing.</li>
+        <li><code>groupby</code> only groups neighbouring items, so sort by the same key first.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="generators">Chapter 5 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-6">
+      <h3 tabindex="-1">6. Concurrency decision tree</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Workload</th><th>Tool</th><th>Why</th></tr>
+        <tr><td>High-concurrency network I/O</td><td><code>asyncio</code> + <code>httpx</code> / <code>aiohttp</code></td><td>Single-thread cooperative loop, tiny memory per task</td></tr>
+        <tr><td>Blocking I/O without an async driver</td><td><code>ThreadPoolExecutor</code> / <code>asyncio.to_thread</code></td><td>Blocking OS calls release the GIL</td></tr>
+        <tr><td>Pure-Python CPU-bound work</td><td><code>ProcessPoolExecutor</code> (or a free-threaded build)</td><td>Escapes the GIL across cores; batch with <code>chunksize</code></td></tr>
+        <tr><td>Large numeric / columnar arrays</td><td>NumPy / Polars / Rust (PyO3)</td><td>Many vectorized native loops release the GIL</td></tr>
+        <tr><td>Work that must survive a restart</td><td>A job queue with separate workers</td><td>In-process tasks vanish when the process stops</td></tr>
+      </table></div>
+      <ul class="list">
+        <li>The GIL does not make your code thread-safe. <code>count += 1</code> is several steps, so guard shared state with a <code>Lock</code>.</li>
+        <li>Process pools pickle arguments and results. Sending large objects can cost more than the work itself.</li>
+        <li>Put process-pool code under <code>if __name__ == "__main__":</code>.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="gil-parallelism">Chapter 7 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-7">
+      <h3 tabindex="-1">7. asyncio patterns</h3>
+      <pre class="code">import asyncio
+
+async def fetch(i, limit):
+    async with limit:                       # at most 10 at once
+        async with asyncio.timeout(2):      # 3.11+
+            await asyncio.sleep(0.01)       # your network call
+            return i
+
+async def main():
+    limit = asyncio.Semaphore(10)
+    async with asyncio.TaskGroup() as tg:   # 3.11+, one failure cancels the rest
+        tasks = [tg.create_task(fetch(i, limit)) for i in range(50)]
+    return [t.result() for t in tasks]
+
+print(len(asyncio.run(main())))</pre>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Mistake</th><th>What happens</th><th>Do this</th></tr>
+        <tr><td><code>time.sleep()</code> or <code>requests</code> in a coroutine</td><td>The whole loop freezes</td><td><code>await asyncio.sleep()</code>, an async client or <code>to_thread</code></td></tr>
+        <tr><td><code>create_task()</code> without keeping the result</td><td>The task may be garbage-collected early</td><td>Store a reference or use <code>TaskGroup</code></td></tr>
+        <tr><td>Catching <code>CancelledError</code> and carrying on</td><td>Shutdown and timeouts break</td><td>Clean up, then <code>raise</code></td></tr>
+        <tr><td><code>gather()</code> on thousands of calls</td><td>Overloads the other service</td><td>Limit with a <code>Semaphore</code> or a bounded <code>Queue</code></td></tr>
+      </table></div>
+      <p>Set <code>PYTHONASYNCIODEBUG=1</code> in development to log callbacks that block the loop for more than 100 ms.</p>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="asyncio">Chapter 6 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-8">
+      <h3 tabindex="-1">8. Decorators, closures and cleanup</h3>
+      <pre class="code">import functools, time
+from contextlib import contextmanager
+
+def timed(fn):
+    @functools.wraps(fn)                    # keeps name, docstring, signature
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            print(f"{fn.__name__}: {time.perf_counter() - start:.4f}s")
+    return wrapper
+
+@contextmanager
+def transaction(conn):
+    try:
+        yield conn
+        conn.commit()
+    except BaseException:                   # includes cancellation
+        conn.rollback()
+        raise
+    finally:
+        conn.close()</pre>
+      <ul class="list">
+        <li><strong>Late binding:</strong> <code>[lambda: i for i in range(3)]</code> returns 2 every time. Use <code>lambda i=i: i</code>.</li>
+        <li><strong>Rebinding an outer variable:</strong> needs <code>nonlocal</code>, otherwise Python creates a new local.</li>
+        <li><strong>Untrusted formulas:</strong> never <code>eval()</code>. Parse with <code>ast.parse(text, mode="eval")</code> and allow only known nodes. Limit input size and exponents too.</li>
+        <li><strong><code>__exit__</code> returning a true value</strong> hides the exception. Return <code>None</code> unless you mean that.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="closures-ast">Chapter 8 →</button><button class="link-btn" data-cheat-go="context-managers">Chapter 9 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-9">
+      <h3 tabindex="-1">9. Typing</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Goal</th><th>Use</th><th>Remember</th></tr>
+        <tr><td>Accept anything with the right methods</td><td><code>typing.Protocol</code></td><td>No inheritance needed</td></tr>
+        <tr><td>Accept a read-only list of a subtype</td><td><code>Sequence[Animal]</code></td><td><code>list[Dog]</code> is not a <code>list[Animal]</code></td></tr>
+        <tr><td>Describe JSON-shaped dicts</td><td><code>TypedDict</code></td><td>Checked by tools, not at runtime</td></tr>
+        <tr><td>Restrict to fixed values</td><td><code>Literal["dev", "prod"]</code> or <code>Enum</code></td><td><code>Enum</code> also exists at runtime</td></tr>
+        <tr><td>Stop mixing up IDs</td><td><code>NewType("UserId", int)</code></td><td>Almost no runtime cost</td></tr>
+        <tr><td>Validate outside input</td><td>Pydantic or explicit checks</td><td>Type hints alone validate nothing</td></tr>
+      </table></div>
+      <ul class="list">
+        <li>Prefer <code>object</code> to <code>Any</code> when the type is unknown. <code>Any</code> turns checking off.</li>
+        <li>Accept broad types (<code>Iterable</code>) and return specific ones (<code>list</code>).</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="typing-protocols">Chapter 10 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-10">
+      <h3 tabindex="-1">10. Profiling and performance</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Question</th><th>Tool</th><th>Command</th></tr>
+        <tr><td>Which function is slow?</td><td>cProfile</td><td><code>python -m cProfile -s cumtime app.py</code></td></tr>
+        <tr><td>What is a live process doing?</td><td>py-spy</td><td><code>py-spy dump --pid PID</code></td></tr>
+        <tr><td>Which of two snippets is faster?</td><td>timeit</td><td><code>python -m timeit -s "setup" "code"</code></td></tr>
+        <tr><td>Why is startup slow?</td><td>Import timing</td><td><code>python -X importtime app.py</code></td></tr>
+        <tr><td>Where is memory allocated?</td><td>tracemalloc</td><td><code>python -X tracemalloc=10 app.py</code></td></tr>
+      </table></div>
+      <ul class="list">
+        <li><strong>Work in this order:</strong> measure, fix the algorithm, reduce I/O, batch, cache, then go native.</li>
+        <li><strong><code>lru_cache</code> on a method</strong> keeps every <code>self</code> alive until it is evicted. Cache a plain function or use <code>cached_property</code>.</li>
+        <li><strong>Cached results are shared.</strong> Return immutable values so one caller cannot change another's.</li>
+        <li><strong>Zero-copy:</strong> slicing <code>bytes</code> copies, but slicing a <code>memoryview</code> does not. Read fields with <code>struct.unpack_from</code>.</li>
+        <li><strong>Native code:</strong> cross the boundary once with a batch, not once per item.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="profiling-caching">Chapter 12 →</button><button class="link-btn" data-cheat-go="zero-copy">Chapter 11 →</button><button class="link-btn" data-cheat-go="ffi-native-boundaries">Chapter 13 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-11">
+      <h3 tabindex="-1">11. Resilience</h3>
+      <pre class="code">import random, time
+
+class TransientError(Exception): ...
+
+def call_with_retry(fn, attempts=4, base=0.2, cap=5.0):
+    """Only for calls that are safe to repeat."""
+    for n in range(attempts):
+        try:
+            return fn()
+        except TransientError:
+            if n == attempts - 1:
+                raise
+            time.sleep(random.uniform(0, min(cap, base * 2 ** n)))   # full jitter</pre>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Pattern</th><th>Protects against</th><th>Rule of thumb</th></tr>
+        <tr><td>Timeout</td><td>Slow dependencies holding your workers</td><td>Set one on every call, shorter than your caller's</td></tr>
+        <tr><td>Retry with jitter</td><td>Brief failures</td><td>Retry at one layer only, because retries multiply</td></tr>
+        <tr><td>Idempotency key</td><td>Double charges and duplicate orders</td><td>Store the key and the result together</td></tr>
+        <tr><td>Circuit breaker</td><td>Hammering a service that is down</td><td>Fail fast, then test with a few calls</td></tr>
+        <tr><td>Bounded queue</td><td>Running out of memory under load</td><td>When full, reject with 429 or 503</td></tr>
+      </table></div>
+      <ul class="list">
+        <li><strong>Requests in flight = arrival rate × latency.</strong> 200 per second at 0.5 s needs room for 100.</li>
+        <li><strong>Downtime allowed in 30 days:</strong> 99.9% is about 43 minutes, 99.99% is about 4.</li>
+        <li><strong>Do not retry most 4xx errors.</strong> 408 and 429 are the usual exceptions; respect <code>Retry-After</code>.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="resilience">Chapter 14 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-12">
+      <h3 tabindex="-1">12. Observability and testing</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Signal</th><th>Answers</th><th>Watch out for</th></tr>
+        <tr><td>Metrics</td><td>Is something wrong, and since when?</td><td>Never use user IDs as labels</td></tr>
+        <tr><td>Traces</td><td>Which step is slow?</td><td>Pass the trace ID across services and queues</td></tr>
+        <tr><td>Logs</td><td>What exactly happened?</td><td>Use JSON, and leave out passwords and tokens</td></tr>
+      </table></div>
+      <ul class="list">
+        <li><strong>Track four signals:</strong> latency, traffic, errors and saturation.</li>
+        <li><strong>Watch p95 and p99.</strong> An average hides the slow requests users complain about.</li>
+        <li><strong>Trace IDs:</strong> keep them in a <code>ContextVar</code>, which follows each async task.</li>
+        <li><strong>In an <code>except</code> block:</strong> <code>logger.exception("msg")</code> adds the traceback.</li>
+        <li><strong>After every incident:</strong> add a test that fails without the fix.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="observability">Chapter 15 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-13">
+      <h3 tabindex="-1">13. Packaging and shutdown</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Item</th><th>Do</th><th>Why</th></tr>
+        <tr><td>Start command</td><td><code>CMD ["python", "app.py"]</code></td><td>Exec form lets your app receive signals directly</td></tr>
+        <tr><td>Dependencies</td><td>Install from a lock file</td><td>Every build gets the same versions</td></tr>
+        <tr><td>Docker layers</td><td>Copy the lock file before the code</td><td>Code changes keep the dependency cache</td></tr>
+        <tr><td>User</td><td>Run as non-root</td><td>Limits the damage from a break-in</td></tr>
+        <tr><td>Liveness probe</td><td>Check only the process itself</td><td>A database outage should not restart every pod</td></tr>
+        <tr><td>Readiness probe</td><td>Fail it while starting or draining</td><td>New traffic goes elsewhere</td></tr>
+      </table></div>
+      <ul class="list">
+        <li><strong>Shutdown order:</strong> receive <code>SIGTERM</code>, fail readiness, stop taking work, finish current requests, close pools, exit.</li>
+        <li><strong>Kubernetes waits 30 seconds by default</strong> before <code>SIGKILL</code>. Finish draining sooner than that.</li>
+      </ul>
+      <div class="cheat-links"><button class="link-btn" data-cheat-go="packaging-deployment">Chapter 16 →</button></div>
+    </section>
+    <section class="cheat-sec" id="cheat-14">
+      <h3 tabindex="-1">14. Common gotchas</h3>
+      <div class="table-wrap"><table class="ctable">
+        <tr><th>Code</th><th>Surprise</th><th>Safer version</th></tr>
+        <tr><td><code>def f(x, items=[])</code></td><td>The list is shared between calls</td><td><code>items=None</code>, then create it inside</td></tr>
+        <tr><td><code>[[0] * 3] * 3</code></td><td>All three rows are the same list</td><td><code>[[0] * 3 for _ in range(3)]</code></td></tr>
+        <tr><td><code>x is 1000</code></td><td>Tests identity, not value</td><td><code>x == 1000</code>; keep <code>is</code> for <code>None</code></td></tr>
+        <tr><td><code>0.1 + 0.2 == 0.3</code></td><td>False</td><td><code>math.isclose()</code>, or <code>Decimal</code> for money</td></tr>
+        <tr><td><code>except:</code></td><td>Also catches Ctrl+C and cancellation</td><td><code>except SpecificError:</code></td></tr>
+        <tr><td>Removing items while looping over a list</td><td>Skips elements</td><td>Build a new list with a comprehension</td></tr>
+        <tr><td><code>datetime.now()</code></td><td>Has no time zone</td><td><code>datetime.now(timezone.utc)</code></td></tr>
+        <tr><td><code>assert</code> for input checks</td><td>Removed by <code>python -O</code></td><td>Raise <code>ValueError</code></td></tr>
+      </table></div>
+    </section>
+    <section class="cheat-sec" id="cheat-15">
+      <h3 tabindex="-1">15. Production checklist</h3>
+      <ul class="list">
+        <li><strong>Memory:</strong> snapshot with <code>tracemalloc</code>, bound caches (<code>maxsize</code>), use <code>__slots__</code> for millions of records, break cycles with <code>weakref</code>.</li>
+        <li><strong>Resources:</strong> always use <code>with</code> / <code>async with</code>; put cleanup in <code>finally</code> inside <code>@contextmanager</code>.</li>
+        <li><strong>Resilience:</strong> timeouts on every network call, bounded queues, retry only idempotent calls with exponential backoff and full jitter.</li>
+        <li><strong>Observability:</strong> structured logs with a trace ID, and alerts on symptoms users notice.</li>
+        <li><strong>Security:</strong> secrets stay out of code and images, queries are parameterized, and dependencies are scanned.</li>
+        <li><strong>Delivery:</strong> handle <code>SIGTERM</code> to flip readiness and drain in-flight requests; use exec-form <code>CMD</code> and multi-stage Docker builds.</li>
+        <li><strong>Rollback:</strong> practise it before you need it, and keep database changes compatible with the previous release.</li>
+      </ul>
+    </section>
   </div>
 </div>
 <noscript><div style="padding:30px;font-family:sans-serif">Python to Scale needs JavaScript enabled to run its simulations.</div></noscript>
@@ -2441,6 +2715,22 @@ const cheatModal=$id("cheatModal");let lastFocus=null;
 function openCheat(){lastFocus=document.activeElement;cheatModal.classList.add("open");$id("closeCheat").focus()}
 function closeCheat(){cheatModal.classList.remove("open");if(lastFocus)lastFocus.focus()}
 $id("cheatBtn").onclick=openCheat;$id("closeCheat").onclick=closeCheat;
+cheatModal.querySelectorAll("[data-cheat]").forEach(b=>b.onclick=()=>{
+  const h=cheatModal.querySelector(`#cheat-${b.dataset.cheat} h3`);h.scrollIntoView({block:"start"});h.focus({preventScroll:true});
+});
+cheatModal.querySelectorAll("[data-cheat-go]").forEach(b=>b.onclick=()=>{closeCheat();go(b.dataset.cheatGo)});
+$id("cheatSearch").oninput=e=>{
+  const q=e.target.value.trim().toLowerCase(),hit=el=>el.textContent.toLowerCase().includes(q);let any=false;
+  cheatModal.querySelectorAll(".cheat-sec").forEach((s,i)=>{
+    const whole=!q||hit(s.querySelector("h3"));let shown=whole;
+    s.querySelectorAll("tr:not(:first-child),li,pre,p").forEach(el=>{const ok=whole||hit(el);el.hidden=!ok;if(ok)shown=true});
+    s.querySelectorAll(".table-wrap").forEach(w=>{w.hidden=!w.querySelector("tr:not(:first-child):not([hidden])")});
+    s.querySelectorAll("ul").forEach(u=>{u.hidden=!u.querySelector("li:not([hidden])")});
+    s.hidden=!shown;any=any||shown;
+    cheatModal.querySelector(`[data-cheat="${i+1}"]`).hidden=!shown;
+  });
+  $id("cheatEmpty").hidden=any;
+};
 cheatModal.onclick=e=>{if(e.target===cheatModal)closeCheat()};
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&cheatModal.classList.contains("open")){closeCheat();return}
