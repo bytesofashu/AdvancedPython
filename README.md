@@ -65,7 +65,7 @@ Open `index.html` and edit the `SITE` object near the top of the `<script>`:
 
 ```js
 const SITE = {
-  author:   "Your Name",
+  author:   "Ashutosh Sharma",
   role:     "Python / Backend Engineer",
   github:   "https://github.com/your-username/python-to-scale",
   linkedin: "https://www.linkedin.com/in/your-profile",
